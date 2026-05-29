@@ -1,0 +1,392 @@
+# 02 — BIOS & Firmware
+
+> Flashing a modded BIOS is **mandatory** to unlock VRAM allocation and hidden chipset settings.
+
+---
+
+## Recommended Modded BIOS
+
+| File | Version | Status |
+|------|---------|--------|
+| **BC250_3.00_CHIPSETMENU.ROM** | P3.00 | ✅ **Recommended** — most stable, tested widely (source: elektricM flashing.md; mod by Segfault) |
+| `P4.00` (stock) | P4.00 | ❌ **Unstable** — undocumented version found on some boards; 3D apps crash (faithy2386) |
+| `P5.00_clv` variants | P5.00 | ⚠️ Advanced — unlocks everything (ReBAR, PXE (need confirmation)) but **easy to brick** |
+
+Stock P3.00 already includes standard fan control and IOMMU toggle — `_fanoush_` confirmed this on a pristine P3.00 board. The modded P3.00 adds the chipset menu (Unlock Cache, ReBAR) but the stock BIOS already covers cooling and IOMMU needs.
+
+**P4.00** was discovered by faithy2386 in May 2026 — it's an undocumented stock BIOS version found on some boards. It is unstable (all 3D applications crash). Dumping and flashing to modified P5.00 fixes the issue (after CMOS clear). P4.00 is NOT recommended. P5.00 has more settings but also settings that can brick the board (rocksalt_). Some SMU commands differ on P5.00 and fewer people have looked at it (pops1cl). Patched P5 is "a bit of a mess" (kilrah).
+
+**P5.00 chipset lanes (snodrat, May 2026):** Patched P5.00 exposes chipset PCIe lane configuration. Default mode is x2 (for M.2) + x1 + x1 (for Ethernet/USB). Alternate mode `x1x1x1x1` splits the chipset lanes 4 ways. This enables potential use of Intel H10 Optane drives (requires M.2 carrier PCB) at PCIe 2.0 x1 per lane. Without the bifurcation, H10 drives only show their QLC side (snodrat).
+
+*Credits: P3.00 mod by **Segfault**. P5.00_clv is community-maintained. P4.00 discovery by faithy2386. elektricM credits Segfault for reverse engineering and maintaining modified firmware images.*
+
+### Where to Download
+
+| Source | URL |
+|--------|-----|
+| **Primary (GitLab)** | https://gitlab.com/TuxThePenguin0/bc250-bios/ |
+| GitHub mirror | https://github.com/MrrZed0/bc-250-bios |
+
+> ⚠️ **Always back up your existing BIOS** before flashing anything. elektricM recommends owning a CH347 programmer before starting as a safety net.
+
+---
+
+## BIOS Configuration (After Flashing)
+
+Enter BIOS by spamming **Delete** on boot, then set:
+
+```
+Chipset → GFX Configuration:
+  Integrated Graphics Controller = [Forces]
+  UMA Mode                       = [UMA_SPECIFIED]
+  UMA Frame Buffer Size          = [512M] ← See VRAM options below
+
+Advanced → CPU Configuration:
+  IOMMU = [Disabled]  ← MUST disable — broken on BC-250
+
+Boot → Boot Mode:
+  Boot Mode = [UEFI]
+```
+
+---
+
+## VRAM Allocation Options
+
+| Mode | GPU VRAM | System RAM | Best For |
+|------|----------|------------|----------|
+| **512 MB (Dynamic)** | Auto (up to ~14 GB+) | Auto | ✅ **General use — recommended** |
+| 6 GB fixed (6144 MB) | 6 GB | 10 GB | AAA gaming, avoids OOM crashes |
+| 8 GB fixed (8192 MB) | 8 GB | 8 GB | Balanced workload |
+| 4 GB fixed (4096 MB) | 4 GB | 12 GB | Light gaming, more system RAM |
+
+> 💡 **512 MB dynamic is best for most users.** Linux dynamically allocates more VRAM as needed. This gives ~11.5 GB GTT (total usable ~12 GB) while keeping most RAM as system RAM when not gaming (pops1cl, Discord). For gaming-only setups, 4 GB or 6 GB fixed avoids edge cases that 512 MB can trigger. 8/8 split is generally overkill (pops1cl, Discord).
+
+### Override for Full 16 GB Access (Advanced)
+
+```
+# Kernel parameters to access full shared memory:
+amdgpu.gttsize=14750 ttm.pages_limit=3959290 ttm.page_pool_size=3959290
+```
+
+*Source: elektricM vram.md — Advanced kernel parameters section.*
+
+---
+
+## Flashing Methods
+
+### Method 1: USB Flashing (EFI Shell — Recommended)
+
+**Files needed:**
+- `4U12G BIOS Update.zip` — contains `AfuEfix64.efi`, `Flash.nsh`, utilities
+  - Download: https://github.com/kenavru/BC-250/raw/refs/heads/main/4U12G%20BIOS%20Update.zip
+- `BC250_3.00_CHIPSETMENU.ROM` — renamed to `Robin5.00`
+
+**Steps:**
+1. Format USB drive to **FAT32**
+2. Extract `4U12G BIOS Update.zip` → copy `BIOS EFI` folder contents to USB root
+3. USB root should contain: `AfuEfix64.efi`, `Flash.nsh`, `amdvbflash.efi`, `Robin5.00`, `EFI/`
+4. Rename `BC250_3.00_CHIPSETMENU.ROM` → `Robin5.00` (capital R, no extension)
+5. **Or** edit `Flash.nsh` to point to your filename
+6. Unplug all drives and SSDs (forces EFI Shell boot), insert USB, power on
+7. At the yellow `Shell>` prompt, type `blk0:` (with a space after the colon) then **Enter**
+8. Type `Flash.nsh` then **Enter**. Note: some keyboard layouts may cause typos (e.g., French keyboards type `Flqsh.nsh`) -- najibc, help-thread. If it fails, wait a few minutes and try again.
+9. **WAIT.** Do NOT interrupt. If the flash appears to hang, wait at least 15 minutes.
+10. System will reboot — power off immediately, remove USB stick
+11. **Clear CMOS** (see below)
+
+> 💡 If booting to EFI shell doesn't work automatically, spam **Del** to enter BIOS and select the USB drive as boot device.
+
+### Method 2: Hardware Programmer (For Bricked/Recovery Boards)
+
+- **Flash chip:** `BIOS_A1` — Winbond W25Q128JVSQ (or MX25L12835F), 16 MB
+- **Header:** J4004
+- **Programmer:** CH347T (recommended) or CH341A with verified 3.3V logic
+
+```bash
+# Backup first!
+sudo flashrom -p ch347_spi -r backup_stock.bin
+sudo flashrom -p ch347_spi -v backup_stock.bin
+# Flash modded BIOS
+sudo flashrom -p ch347_spi -w BC250_3.00_CHIPSETMENU.ROM
+```
+
+> *Credits: Pinout documentation and recovery methods by **Segfault** (elektricM flashing.md).*
+
+> ⚠️ Risk with CH341A: Some black-PCB CH341A programmers output 5V logic even in 3.3V mode. The BC-250 BIOS chip operates at 3.3V — 5V can destroy the chip or chipset.
+
+### Method 3: Internal Flash from Linux (need confirmation)
+
+> ⚠️ **Not documented in the elektricM guide (which covers USB and hardware programmer).** The MrrZed0 BIOS repo and community members have used `flashrom -p internal` successfully. Proceed at your own risk.
+
+```bash
+# Backup first!
+sudo flashrom -p internal -r backup.bin
+sudo flashrom -p internal -w BC250_3.00_CHIPSETMENU.ROM
+```
+
+---
+
+## ⛔ CMOS Clear (Critical — Do Not Skip)
+
+After **any** BIOS flash, settings will NOT persist unless CMOS is cleared:
+
+**Option A: Remove Battery (Recommended)**
+
+1. Power off, unplug PSU
+2. Remove **CR2032** battery for at least 60 seconds
+3. While battery out, press power button **5 times** to discharge capacitors
+4. Reinsert battery, power on, enter BIOS
+5. Verify CMOS was cleared (system clock should be wrong)
+6. Reconfigure BIOS → **F10 to save**
+
+**Option B: CMOS Jumper**
+
+1. Power off, unplug PSU
+2. Locate CMOS clear jumper (`CLRCMOS1`)
+3. Move jumper to clear position (pins 2-3) for 20 seconds
+4. Return jumper to default position (pins 1-2)
+5. Power on and reconfigure BIOS
+
+> 💡 If settings still won't stick after CMOS clear, try removing the NVMe SSD during the flash process as well.
+
+> *CMOS jumper method per elektricM flashing.md.*
+
+---
+
+## Flash Chip Identification
+
+The BC-250 has **two** SPI flash chips — flash the correct one!
+
+| Chip | Size | Label | Action |
+|------|------|-------|--------|
+| **BIOS_A1** | 16 MB | Winbond W25Q128JVSQ | ✅ **FLASH THIS ONE** |
+| SIO1_R | 512 KB | Macronix MX25L4006E | ❌ **DO NOT FLASH** — will brick SuperIO |
+
+**Key board components:**
+
+| Designator | Chip | Function |
+|------------|------|----------|
+| M2U2 | NXP CBTL04083B | 2:1 PCIe ×4 Multiplexer |
+| PUIO1 | Intersil ISL95712 | Core supply PMIC |
+| PUA11 etc. | Intersil ISL99360 | Smart Power Stage |
+| PUA1 | Intersil ISL69247 | Main PMIC |
+| U30 | Realtek RTL8111H | Ethernet NIC |
+| BIOS_A1 | Winbond W25Q128JVSQ | 16 MiB SPI flash |
+| SU1 | AMD 218-0844029 | A68H Bolton-D2H FCH |
+| UIO1 | Nuvoton NCT6686D | SuperIO controller |
+
+*Source: elektricM pinouts.md — all entries verified.*
+
+---
+
+## USB Flashable BIOS Tool (Kenavru)
+
+An alternative EFI flasher by [kenavru](https://github.com/kenavru/BC-250) eliminates the need for hardware flashing on many boards:
+
+```bash
+git clone https://github.com/kenavru/BC-250.git
+cd BC-250
+# Follow README for usage
+```
+
+> Note: Still requires the modded BIOS ROM file from TuxThePenguin0.
+
+---
+
+## 40 CU Unlock (Re-Enable Harvested CUs)
+
+**Project:** [duggasco/bc250-40cu-unlock](https://github.com/duggasco/bc250-40cu-unlock)
+**Status:** Working (May 2026). 1.61x compute scaling verified. Two unlock methods available.
+
+The BC-250 ships with 24 of 40 RDNA2 CUs active. 16 are harvested — disabled by firmware policy, not silicon defects. The harvested CUs have power, clocks, and matching CGTS config. Non-permanent — reboot without the modprobe config returns to stock 24 CUs. Guarded to only fire on BC-250 (PCI ID `0x13FE`).
+
+Also confirmed working on PS5 Linux (gennro, forwarded from PS5 Linux Discord, May 2026).
+
+### How It Works
+
+Two registers control CU availability — both must be modified together:
+
+| Register | What It Does | Stock (24 CU) | Unlocked (40 CU) |
+|----------|-------------|---------------|-------------------|
+| `CC_GC_SHADER_ARRAY_CONFIG` | Enumeration mask (tells driver how many CUs) | `0xfff80000` | `0xffe00000` |
+| `SPI_PG_ENABLE_STATIC_WGP_MASK` | Dispatch gate (tells SPI where to send waves) | `0x7` (WGP 0-2) | `0x1F` (WGP 0-4) |
+
+Neither alone is sufficient. CC alone changes driver reporting but SPI still dispatches to 24 CUs. SPI alone enables dispatch but driver only generates work for 24 CUs. The patch writes both during amdgpu driver init (duggasco, scallion_9883). On Vangogh, the equivalent is `SMU_MSG_RequestActiveWgp`. On Cyan Skillfish, that SMU message isn't exposed but the SPI register is directly writable (Claude/Codex analysis).
+
+### Performance
+
+| Config | pp512 tok/s | Power | Temp | SCLK |
+|--------|-------------|-------|------|------|
+| Stock 24 CU (governor) | 230 | 95W | 79C | 1500 MHz |
+| 40 CU unlocked (governor) | 372 | 125W | 83C | 1500 MHz |
+| 40 CU @ 2 GHz governor | 466 | 181W | 96C | 2000 MHz |
+
+**Recommended sweet spot:** 1500 MHz / 900 mV via cyan-skillfish-governor.
+
+### Method 1: No Kernel Patch (Recommended — big_trov, May 2026)
+
+The latest discovery: the module can be patched on stock kernel without rebuilding the entire kernel. big_trov's `runtime_40cu_unlock.sh` and gennro's toolkit both use this approach. corbanitevevo confirmed identical results to patched kernel at 2200 MHz/1030 mV.
+
+**gennro/bc250-toolkit (CachyOS — Automated):**
+
+```bash
+curl -sSLO https://raw.githubusercontent.com/gennro/bc250-toolkit/main/bc250-toolkit.sh
+sudo bash bc250-toolkit.sh
+```
+
+Automates: kernel source download, amdgpu module patching, modprobe config, and hook for kernel updates. Supports stock, deckify, and bore CachyOS kernels. Works with limine and systemd-boot (gennro, hojnikb).
+
+**big_trov runtime script (Any Distro with CachyOS kernel):**
+
+```bash
+curl -O <script URL from Discord>
+chmod +x runtime_40cu_unlock.sh
+sudo ./runtime_40cu_unlock.sh
+```
+
+### Method 2: Kernel Patch (All Distros — Fallback)
+
+For distros without kernel-manager-based workflows, the original kernel-patch method still works:
+
+```bash
+cd /path/to/linux-source/drivers/gpu/drm/amd/amdgpu/
+curl -O https://raw.githubusercontent.com/duggasco/bc250-40cu-unlock/main/patch/bc250-40cu-amdgpu.patch
+patch -p5 < bc250-40cu-amdgpu.patch
+
+make -C /lib/modules/$(uname -r)/build M=$(pwd) -j$(nproc) modules
+sudo cp amdgpu.ko.zst /lib/modules/$(uname -r)/kernel/drivers/gpu/drm/amd/amdgpu/
+sudo depmod -a
+echo 'options amdgpu bc250_cc_write_mode=3' | sudo tee /etc/modprobe.d/bc250-40cu.conf
+sudo reboot
+```
+
+**Distro-specific instructions** (CachyOS PKGBUILD patch, Bazzite COPR kernel, Arch AUR): see [05-OS Installation](05-os-installation.md).
+
+**Bazzite:** erewego posted pre-built RPMs against ba29 Deck kernel. Bazzite Desktop uses OGC kernel — check Discord for updated RPMs.
+
+### Verification
+
+```bash
+dmesg | grep active_cu_number     # Expected: active_cu_number 40
+dmesg | grep bc250-40cu           # Shows register writes
+RADV_DEBUG=info vulkaninfo --summary 2>&1 | grep num_cu   # Expected: num_cu = 40
+```
+
+### bc250-cu-live-manager (No Kernel Patch Required — May 2026)
+
+**Project:** [WinnieLV/bc250-cu-live-manager](https://github.com/WinnieLV/bc250-cu-live-manager)
+**Status:** Working (May 2026). Interactive TUI for toggling CUs live — no kernel patch, no reboot needed.
+
+Key features:
+- Toggle individual CUs on/off **while the system is running** (UMR-based)
+- Vim-style keyboard navigation in terminal UI
+- Auto-detects dri path (fixes Bazzite where dri index is 1, not 0)
+- Persistence via systemd service (`bc250-unlock.service`)
+- Shows `D+` (driver-enabled, 24 default) and `S+` (SPI-only, newly unlocked)
+- Safety checks prevent invalid configurations
+- Can read harvest map, toggle specific WGPs, and apply boot persistence
+
+```bash
+git clone https://github.com/WinnieLV/bc250-cu-live-manager.git
+cd bc250-cu-live-manager
+# Follow README instructions for your distro
+```
+
+This replaces the kernel patch method for most users. Use your distro's stock kernel + the live manager. After unlocking, verify with: `sudo cat /sys/kernel/debug/dri/0/amdgpu_gca_config | grep active_cu_number` (note: will still show 24 because the driver initialized with 24; UMR sets registers after init — big_trov).
+
+### CU Health Testing
+
+Not all CUs are healthy. Bad CUs cause immediate artifacts (green dots, visual corruption) and shutdown when enabled (koloses, meee). Some users can only identify bad CUs via in-game artifacts, not synthetic benchmarks — a board that passes Furmark may still crash in games (pm_me_kitsunemimi). The live manager makes testing much faster — toggle CUs without rebooting and spot visual artifacts immediately.
+
+Boards with scattered harvest patterns (`■■□□■■□□■■`) likely have defective silicon. The project includes a per-WGP isolation test:
+
+```bash
+sudo ./scripts/bc250-cu-health-test.sh start   # 20 reboots, tests each WGP
+./scripts/bc250-compute-verify.sh               # quick check, no reboot
+```
+
+### CU Fault Detection
+
+Doom: The Dark Ages and CS2 are more sensitive than synthetic benchmarks for detecting borderline CU faults. A board that passes Furmark may still crash in these games with unlocked CUs (community reports, May 2026).
+
+### CU Harvest Map
+
+Check which CUs are active/harvested on your board (sinh_28065, lux.the.cook):
+
+```bash
+./scripts/cu_map.sh                              # Show current CU map
+./scripts/cu_map.sh --health results.tsv         # Show map with health overlay
+./scripts/bc250-cu-mask.sh --results results.tsv # Generate selective mask config
+```
+
+Most boards show the standard 24/40 map (first 6 CUs of each block active). Some users confirmed full 40/40 (dizzey0709, lux.the.cook). ungamead confirmed 38/40 (2 harvested in SE1 SH1).
+
+**YMMV on stability:** nonu0038 tested 3 boards, only 1 ran stable with all 40 CUs. The other 2 had artifacts/crashes. If your board has an irregular harvest map (e.g., `■■□□■■□□■■` pattern), the non-stock CUs are more likely to be defective. Selective masking lets you find a stable subset.
+
+### Selective CU Masking
+
+**Important:** `amdgpu.disable_cu=X.Y.Z` indexes WGP **pairs**, not individual CUs (ungamead, greatapo, itsanarse). `X.Y.Z` = SE.SH.WGP-pair. Example: `1.1.1` disables WGP pair 1 on SE1 SH1 (CUs 3-4 there, NOT CUs 1-2).
+
+CUs are disabled at WGP granularity (pairs). Disabling CU 6 also disables CU 7 in the same WGP. Format: `amdgpu.disable_cu=SE.SH.WGP-pair` (comma-separated).
+
+```
+WGP 0 = CU 0,1   (stock active)    — disable_cu=X.Y.0
+WGP 1 = CU 2,3   (stock active)    — disable_cu=X.Y.1
+WGP 2 = CU 4,5   (stock active)    — disable_cu=X.Y.2
+WGP 3 = CU 6,7   (unlocked — test) — disable_cu=X.Y.3
+WGP 4 = CU 8,9   (unlocked — test) — disable_cu=X.Y.4
+```
+
+Format: `amdgpu.disable_cu=SE.SH.WGP-pair` (comma-separated, added to `/etc/modprobe.d/bc250-40cu.conf`).
+
+```bash
+# Mask WGP pair 3 on SE0 SH0 -> 38 CUs
+options amdgpu bc250_cc_write_mode=3 disable_cu=0.0.3
+
+# Mask WGP pair 4 across all shader arrays -> 32 CUs
+options amdgpu bc250_cc_write_mode=3 disable_cu=0.0.4,0.1.4,1.0.4,1.1.4
+```
+
+**Bazzite:** `rpm-ostree kargs --append="amdgpu.disable_cu=X.Y.Z"`
+**CachyOS/Arch:** Add to `/etc/modprobe.d/bc250-40cu.conf` and run `sudo mkinitcpio -P` (big_trov).
+
+### Disabling
+
+```bash
+sudo ./scripts/bc250-enable-40cu.sh disable   # removes config, reboots to 24 CU
+sudo ./scripts/bc250-enable-40cu.sh restore   # restores original amdgpu module
+```
+
+### 40 CU Crash Behavior (big_trov, codyrainy, cralant, May 2026)
+
+Three distinct crash modes exist when pushing 40 CU limits:
+
+| Symptom | Voltage/Freq | Cause | Fix |
+|---------|-------------|-------|-----|
+| **OCP hard lock**: monitor standby, reset/power buttons unresponsive, requires power cable pull | 2400 MHz at any voltage | Over Current Protection triggering | Stay at or below 2300 MHz |
+| **Hard lock**: monitor standby, reset button fails, power drops to ~20W | >1000 mV at 2300+ MHz | Suspected OCP/VRM limit | Reduce voltage below 1000 mV or lower clocks |
+| **Soft freeze**: monitor stays on, reset works, power 130→75W | <1000 mV | Voltage unstable for clocks | Increase voltage by 10-15 mV |
+
+2400 MHz at 40 CU consistently causes OCP hard lockup across multiple boards regardless of cooling (big_trov, codyrainy, cralant). One user with AIO cooling reported 2400 MHz at 1120 mV stable (needs >1100 mV or loses FPS; crashes at 1050 mV). Higher CPU overclock lowers the GPU voltage threshold for hard lock -- this is a system-wide power limit, not GPU-specific (big_trov, hojnikb). Defective CUs can individually clock to 2600 MHz -- the defect is NOT clock capability, likely a global OCP/VRM limit. VRM temps are the hidden bottleneck; thermal adhesive tape is insufficient for VRM cooling (capt.cat_13).
+
+**Additional OCP findings (late May 2026):** Above ~1850-2200 MHz (varies by board), a secondary power limit is tripped causing hard lock where even reset and power buttons fail (big_trov). This is distinct from the voltage ceiling — it's a system-level power limit. A shunt mod may be needed to bypass it (big_trov, May 2026). At 2300 MHz, only ~1025 mV is passable for Superposition on some boards; any higher voltage causes hard lock, any lower causes freeze but remains resettable (big_trov, May 2026).
+
+### PS5 40 CU Patch Confirmed
+
+The BC-250 40 CU unlock patch (`bc250-40cu-amdgpu.patch`) also works on **PS5 Linux** (gennro, via PS5 Linux Discord, May 2026). The jump from 36 CU to 40 CU on PS5 gives approximately 4% more benchmark score. Note: the PS5 hypervisor still runs during Linux, which may limit performance compared to BC-250 results.
+
+### CPU Core Unlock Research
+
+duggasco and mrfrakes are researching unlocking additional CPU cores (beyond 6). They have decompiled and extracted bootrom and understand how the PSP (Platform Security Processor) checks and initializes cores from fuses. The working theory is that cores may not be physically fused off but controlled by a ROM array written during manufacturing. An active discussion thread exists in the Discord `project-forums` channel. No functional unlock yet -- active research.
+
+### 40 CU Kernel Build Warnings
+
+- Default governor clocks/voltages are designed for 24 CU. Reduce clocks to ~1850 MHz for 40 CU to avoid board damage (erewego).
+- `nct6687` module often missing from custom kernels → fan RPM not reported. Reinstall governor after kernel change (erewego, fallenmask).
+- `xone-dongle` module may be missing → wireless Xbox controller broken (kurozip).
+- MangoHud may show 0% GPU usage after kernel update (fallenmask).
+- `cu_health_check.sh` causes boot loops on some boards. Use `cu_check.sh` from nonu0038 instead (realdern, lil_gabo, essdee4336).
+
+### Credits
+
+duggasco (research, repo), filippor (independent testing, ignore_cu_harvest), scallion_9883 (benchmarks), vinnijs.dev (bc250-cu-live-manager), faithy2386 (P4.00 BIOS discovery, flashrom testing), meee (CU artifact detection), pm_me_kitsunemimi (game-based CU testing), Claude/Codex (SPI register discovery), kilrah (disable_cu masking), hojnikb (harvest maps), koloses (bad CU testing), essdee4336 (thermal), big_trov (stable verify), codyrainy (build test).

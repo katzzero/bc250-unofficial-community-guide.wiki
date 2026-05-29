@@ -1,0 +1,509 @@
+# 10 -- Troubleshooting
+
+> Common problems and their solutions. If you don't see your issue here, check the [community resources](11-community-and-resources.md).
+
+---
+
+## Board Won't Boot (No POST)
+
+**Symptoms:** Fans spin, LEDs light, but no display and keyboard doesn't light up.
+
+**Checklist:**
+1. **Clear CMOS** - remove CR2032 battery for 60 seconds, press power button 5x
+2. **Try a different PSU** - bad PSU is the #1 cause
+3. **Check Q11 transistor** near the Nuvoton chip (can get knocked off)
+4. **Reseat RAM** (it's soldered, but check connections)
+5. **Hardware flash BIOS** with CH341A or Raspberry Pi Pico
+6. **Check for short circuits** - plastic washers on wrong side of mounting screws
+7. **Board may be DOA** - contact seller
+
+---
+
+## Power On For 1 Second Then Off (No POST)
+
+**Symptoms:** Board powers on for about 1 second, then shuts off. No display, no USB power.
+
+**Cause:** Most commonly a faulty PSU. A Metalfish 500W unit was confirmed as the cause in one case -- swapping to a Corsair SF750 resolved it immediately (gredzikk).
+
+**Fix:** Try a different known-working PSU before assuming the board is dead. BIOS reflash via CH341 programmer did not help in this case -- the PSU was the root cause.
+
+---
+
+## VCN Still Not Working
+
+**Status:** Active research underway. Users Angablade and holde have successfully engaged the VCN block via SMU commands and achieved partial decode (one frame before crash). The VCN block is confirmed NOT fused off. Work continues via cyan-skillfish-governor-smu as injection point.
+
+See [11-community-and-resources](11-community-and-resources.md) for latest status.
+
+---
+
+## Black Screen After BIOS Flash
+
+**Cause:** CMOS settings didn't persist (source: display.md, boot.md).
+
+**Fix:**
+1. Power off, unplug PSU
+2. Remove CR2032 battery for 60 seconds
+3. Press power button 5 times to discharge
+4. Reinsert battery, enter BIOS
+5. Reconfigure settings, save with F10
+6. **Also try:** Remove NVMe SSD during flash, then reinsert
+
+---
+
+## Black Screen on Boot (Before OS)
+
+**Possible causes and fixes:**
+
+| Cause | Fix |
+|-------|------|
+| Wrong kernel version | Avoid 6.15.0-6.15.6 and 6.17.8-6.17.10. Use **6.19.x** (recommended for VRR + DP audio), **6.18.18 LTS** (stable fallback), 6.17.11+, or 6.12.x-6.14.x LTS |
+| Bad GPU frequency | Boot with `nomodeset`, install governor, remove nomodeset (source: boot.md) |
+| IOMMU enabled | Disable IOMMU in BIOS (source: boot.md, display.md, stability.md) |
+| Green screen (CPU instability) | Try better PSU, different SSD, proper DP cable -- (need confirmation; green screen only mentioned in ACPI context in stability.md line 271) |
+| Blue artifacts (GPU silicon) | Reduce frequency, may need board replacement -- (need confirmation; artifacts mentioned but not specifically "blue = silicon" in source docs) |
+
+---
+
+## No Display in BIOS (But OS Boots)
+
+**Fix:** Use a native DisplayPort cable or passive DP-to-HDMI adapter. Active adapters may not initialize fast enough for BIOS (source: display.md "Display Works But No BIOS Menu" section).
+
+---
+
+## Black Screen During OS Installation
+
+**Bazzite specific:**
+- Use the **non-live installer** image
+- If using live image: boot in "Basic Graphics Mode" (troubleshooting menu)
+- Try only one monitor connected during install
+- Verify ISO hash (corrupt downloads cause this)
+
+**Fedora specific:**
+- Select "Basic Graphics Mode" from GRUB before booting installer (source: boot.md, display.md)
+
+---
+
+## Bazzite Installer Freezes at Second Phase
+
+**Fix:** Install CachyOS Deck version instead. User .moosi confirmed: "Fixed after I installed CachyOS deck version" -- the Bazzite installer consistently froze at the second phase, and switching to CachyOS resolved it completely.
+
+---
+
+## Green Screen During Bazzite Install (Or Repeatedly)
+
+**Warning:** If you get a green screen (or black screen with proper DP cable) during Bazzite installation or repeatedly during use, this may indicate **hardware failure** -- broken solder balls under the GDDR6 memory ICs.
+
+**Fix:** Requires reballing all GDDR6 ICs and replacing any shorted ICs. jayawesome completed this repair successfully: after reballing and replacing one shorted IC, the board ran stable 24/7. This is advanced hardware repair, not a software fix.
+
+---
+
+## "Press ESC to Skip Startup.nsh"
+
+**Cause:** Normal UEFI shell prompt during BIOS flash.
+
+**Fix:** Type `Flash.nsh` and press Enter. Note: some keyboard layouts may cause typos (e.g., French keyboards may type `Flqsh.nsh`). -- (need confirmation; not found in any source doc; appears to be from Discord)
+
+---
+
+## "amdgpu: Unsupported clock type"
+
+**Status:** Harmless message. -- (need confirmation; not found in source docs; reportedly from Discord)
+
+**Impact:** Almost none. Ignore unless accompanied by GPU timeouts or crashes.
+
+**Fix if issues occur:** Install the [cyan-skillfish-governor](https://github.com/filippor/cyan-skillfish-governor).
+
+---
+
+## "dal_irq_service_dummy_ack"
+
+**Status:** Benign. Does NOT indicate hardware damage. -- (need confirmation; not found in source docs; reportedly from Discord)
+
+**Fix:** None needed. GPU works normally despite this message.
+
+---
+
+## GPU Hang / Reset (Screen Freezes, Sound Continues)
+
+**Error messages you'll see:**
+```
+amdgpu: Dumping IP State
+amdgpu: ring gfx_0.0.0 timeout
+amdgpu: Starting gfx_0.0.0 ring reset
+amdgpu: device wedged, but recovered through reset
+```
+
+**Causes:**
+- VRAM exhaustion (game using >8 GB shared memory)
+- OpenGL workloads
+- Kernel bug
+
+**Fixes:**
+1. **Increase VRAM limit** -- for LLM/AI workloads, add to kernel parameters (source: performance.md):
+   ```
+   amdgpu.gttsize=14750 ttm.pages_limit=3959290 ttm.page_pool_size=3959290
+   ```
+   This allows up to ~14.75 GB for VRAM. Limit usage to 14.25-14.5 GB in applications.
+   -- (Note: our file had `ttm.pages_limit=2490368` for ~10 GB. That value is not in source docs; corrected to match source. The 2490368 values may be from Discord -- (need confirmation))
+2. **Lower texture detail** in games
+3. **Disable ZRAM or use fixed VRAM allocation** (source: stability.md)
+4. **For OpenGL:** `MESA_LOADER_DRIVER_OVERRIDE=zink` (source: Discord bc250-chat)
+
+---
+
+## GPU Hang After 1-2h of Gaming (VRAM Overheating)
+
+**Symptoms:** After 1-2 hours of AAA gaming (Resident Evil, Arc Raiders, etc.), the GPU hangs or freezes. System may recover or require reboot.
+
+**Cause:** VRAM chips on the backplate overheat during extended gaming. They have no temperature sensor, so the overheating goes undetected until the GPU hangs (gdong0921_04971, baramin, help-thread).
+
+**Fix:** Add heatsinks to the GDDR6 modules behind the backplate. gdong0921_04971 confirmed: "put a heatsink and that fix it" -- GPU hang stopped after adding VRAM heatsinks.
+
+---
+
+## GPU Freeze with KIQ Fence Timeout and KFD Failure
+
+**Symptoms:** Black screen, system completely unresponsive (can't even ping). Screen goes black under GPU-intensive load. Errors in kernel log:
+```
+timeout waiting for kiq fence
+ring gfx_0.0.0 timeout
+ring gfx_0.0.0 reset failed
+GPU reset begin
+Failed to quiesce KFD
+```
+
+**Cause:** GPU voltage too low for the configured frequency — the GPU core can't complete operations at the selected voltage/frequency point, causing a hard lockup. Common when running 40 CU on default governor safe-points (nunofgs., May 2026).
+
+**Fixes:**
+1. **Increase voltage** on affected safe-points in governor config (hojnikb). If using 40 CU, start at a lower frequency (e.g., 1850 MHz) and increase voltage by 10-15 mV per step.
+2. **Reduce max frequency** in governor config until stable.
+3. If you're on Bazzite with stock governor settings, try adding the governor if not installed, then tune voltages.
+4. Use `journalctl -k -b -1 | grep -i "gpu\|amdgpu\|timeout\|kfd"` to check last boot errors.
+
+---
+
+## High RAM Usage / OOM Crashes (Alternative to zram)
+
+If zram is not enough for RAM-hungry games, use **zswap + swapfile** -- it dumps cold memory pages to disk, freeing RAM for games (source: performance.md).
+
+**On Bazzite:**
+```bash
+# Disable zram
+echo "" | sudo tee /etc/systemd/zram-generator.conf
+
+# Create swapfile (32 GB)
+sudo btrfs subvolume create /var/swap  # (need confirmation: btrfs + SELinux steps not in source performance.md)
+sudo semanage fcontext -a -t var_t /var/swap
+sudo restorecon /var/swap
+SIZE=32G
+sudo btrfs filesystem mkswapfile --size $SIZE /var/swap/swapfile
+sudo semanage fcontext -a -t swapfile_t /var/swap/swapfile
+sudo restorecon /var/swap/swapfile
+sudo swapon /var/swap/swapfile
+
+# Add to fstab
+echo "/var/swap/swapfile none swap defaults,nofail 0 0" | sudo tee -a /etc/fstab
+
+# Enable zswap with lz4 (source: performance.md)
+rpm-ostree initramfs --enable \
+  --arg=--add-drivers \
+  --arg=lz4 \
+  --arg=--add-drivers \
+  --arg=lz4_compress
+
+rpm-ostree kargs --append-if-missing="zswap.enabled=1 zswap.max_pool_percent=25 zswap.compressor=lz4"
+sudo reboot
+```
+
+Verify with (source: performance.md):
+```bash
+grep -r . /sys/module/zswap/parameters/
+```
+Should show `enabled:Y`, `compressor:lz4`, `max_pool_percent:25`.
+
+---
+
+## KDE Plasma / Qt Crashes
+
+**Cause:** Broken RDSEED instruction on BC-250 hardware (fixed in kernel 6.16+). -- (need confirmation; not found in any source doc; appears to be from Discord)
+
+**Fixes:**
+- Update to **kernel 6.16+** (recommended: 6.18.18 LTS)
+- Update to **Qt 6.8+**
+- Workaround: Use GNOME instead of KDE
+
+---
+
+## Consistent Micro-Stuttering (Every Few Seconds)
+
+**Cause:** Bazzite's Handheld Daemon (HHD) fails to load required functionality and restarts constantly (elektricM bazzite.md, PlugWorld).
+
+**Fix:**
+```bash
+sudo systemctl disable --now hhd
+sudo systemctl mask hhd   # Prevents re-enabling on updates
+```
+
+---
+
+## Gamescope Artifacts / Visual Glitches
+
+**Symptoms:** Artifacts on GameScope windows and games; not visible in desktop mode. -- (need confirmation; not found in source docs; appears to be from Discord)
+
+**Fixes:**
+1. Enable **Force Composition** in Steam GameScope settings (disables direct scan-out)
+2. Bump lowest governor safe point -- e.g. `350 MHz @ 720 mV`
+3. Change monitor refresh rate
+
+---
+
+## Blue Artifacts in Many Games (Poor GPU Bin)
+
+**Symptoms:** Diagonal blue artifacts in multiple games (Sekiro, Cyberpunk, Satisfactory) at default governor settings. No crashes or overheating.
+
+**Cause:** Poorly binned GPU chip that cannot sustain high clocks without artifacts. sajonsmk tested extensively: at 1000MHz/700mV no artifacts, at 1500MHz/1065mV FurMark ran 1.5h without artifacts at 74C, but higher clocks consistently produced blue diagonal artifacts (sajonsmk, help-thread) (need confirmation -- user not found in exported Discord data).
+
+**Fix:** This is a hardware limitation -- the chip cannot reliably run above ~1500MHz. Lock the governor to a lower max frequency or accept the artifacts.
+
+---
+
+## High Temperatures (85C+)
+
+**Causes and fixes:**
+
+| Issue | Solution |
+|-------|----------|
+| Stock thermal paste dried out | Replace with PTM7950 pad or quality paste (source: performance.md, stability.md) |
+| Heatsink fins closed | Open center fins (scooper tool or bending) (source: sensors.md "cut fins") |
+| Fan too slow / not spinning | Check PWM settings, use higher speed curve (source: sensors.md) |
+| Poor case airflow | Open case panels, add exhaust fan |
+| VRAM overheating | Add thermal pads + rear fan -- (need confirmation: BC-250 is an APU; "VRAM backplate" wording may be inaccurate) |
+| Overclocking too aggressive | Lower frequency or increase voltage (source: stability.md) |
+| Heat pipe failure | Replace entire heatsink (bytepond, May 2026) |
+| Heatsink contact pressure | Add 1mm thermal pad spacer (gennro, May 2026) |
+
+---
+
+## Governor Not Starting
+
+```bash
+# Check status
+systemctl status cyan-skillfish-governor-smu
+
+# Reinstall (source: governor.md)
+sudo dnf reinstall cyan-skillfish-governor-smu     # Fedora
+yay -S cyan-skillfish-governor-smu                  # Arch
+
+# Check config exists (source: governor.md)
+ls -l /etc/cyan-skillfish-governor-smu/config.toml
+
+# Check logs (source: governor.md)
+sudo journalctl -u cyan-skillfish-governor-smu --no-pager -n 20
+```
+
+---
+
+## GPU Locked at 1500 MHz
+
+**Causes (source: governor.md):**
+1. Governor not running (see above)
+2. Minimum voltage below 700 mV (source: governor.md -- "Never set minimum GPU voltage below 700mV. This locks the GPU to 1500MHz")
+3. Kernel limitation (no frequency range patch)
+
+**Fix (source: governor.md):**
+```bash
+# Check current frequency
+cat /sys/class/drm/card1/device/pp_dpm_sclk
+
+# Check governor config voltage
+cat /etc/cyan-skillfish-governor-smu/config.toml
+# Ensure minimum voltage >= 700 mV
+
+# Verify governor is targeting the right GPU
+vulkaninfo | grep deviceName
+# Should show: AMD Radeon Graphics (RADV GFX1013), NOT llvmpipe (source: quick-reference.md)
+```
+
+---
+
+## Mangohud Shows 655% GPU Usage
+
+**Cause:** The SMU outputs a raw `FFFF` error code at offset `0x1C` inside the `gpu_metrics` binary kernel table — MangoHud interprets this as 655% GPU usage.
+
+**Fix:** A script by hassanthejust (Discord project-forums) runs a lightweight Python daemon that intercepts the live binary data stream and overwrites only those two bytes with the correctly calculated GPU utilization. It reads raw DRM hardware job execution times (fdinfo) — same method nvtop uses.
+
+Download `Gpu_usage_fix.zip` from the BC-250 Discord project-forums channel, then:
+```bash
+chmod +x ./install_gpu_usage_fix.sh
+sudo ./install_gpu_usage_fix.sh
+```
+
+Does not break VRAM or temperature readings. No MangoHud config changes needed.
+
+---
+
+## Low Volume on DP Audio
+
+**Symptoms:** DP audio volume is very low, requires massive amplifier gain. Affects both Bazzite and Arch (dizzey0709).
+
+**Fixes:**
+1. Try a passive DP-to-HDMI adapter instead (pops1cl).
+2. Test with CachyOS USB boot (known-good kernel for DP audio).
+3. Use a USB audio adapter as fallback. See [08-Display & Audio](08-display-and-audio.md).
+
+---
+
+## WiFi Driver DKMS Failure After 40 CU Kernel
+
+**Symptoms:** After applying a custom 40 CU kernel, WiFi stops working. DKMS cannot build the wifi module because kernel headers don't match.
+
+**Cause:** Custom kernel lacks matching headers. DKMS requires headers matching `uname -r` exactly (devilplayer25, stingerguy). Most common on Bazzite.
+
+**Fix:** Ensure the custom kernel package includes matching headers, or use a distro with pre-built kernel packages that include headers (CachyOS/Arch).
+
+---
+
+## Fan RPM Missing / MangoHud 0% After 40 CU Kernel
+
+**Symptoms:** After installing a custom 40 CU kernel, fan RPM is not reported and MangoHud shows 0% GPU usage.
+
+**Cause:** `nct6687` module missing from the custom kernel build (fallenmask). erewego uploaded a fix for Bazzite.
+
+**Fix:** Reinstall the governor (`cyan-skillfish-governor-smu`) after kernel changes. Verify `nct6687` module is loaded: `lsmod | grep nct6687`.
+
+---
+
+## Sleep/Wake Bug (Monitor Fails to Wake)
+
+**Symptoms:** After system resume from sleep, monitor fails to wake or audio shifts from DP to USB DAC.
+
+**Status (May 2026):** Sleep does not work on BC-250 (pops1cl). Hibernate was working on Bazzite in December 2025 but is broken on CachyOS as of May 2026 — kernel bug suspected (essdee4336, pops1cl). Even swap file/partition approaches fail; system doesn't shut down properly for hibernate.
+
+**Workaround:**
+- Use shutdown/reboot instead of suspend/hibernate
+- Re-enable kscreenlocker/lockscreen after resume (CachyOS)
+- Use USB DAC for audio as fallback (see [08-Display & Audio])
+
+---
+
+## BIOS Settings Don't Stick
+
+**Fix (source: display.md, boot.md):** Clear CMOS properly:
+1. Power off, unplug PSU
+2. Remove CR2032 battery for 60 seconds
+3. Press power button 5 times
+4. Reinsert battery, enter BIOS
+5. Save again with F10
+
+---
+
+## 40 CU Hard Lock / OCP at High Clocks
+
+**Symptoms:** System locks up with monitor in standby mode. Reset button and power button do nothing. Must unplug power cable to recover. Typically occurs at 2200-2400 MHz with 40 CU unlocked.
+
+**Cause:** Two separate limits being hit (big_trov, May 2026):
+1. **Voltage ceiling** — Too much voltage (>1000 mV) at high clocks triggers a hard lock
+2. **Power limit (OCP)** — A secondary system-level power limit at ~1850-2200 MHz (varies per board) causes hard lock regardless of voltage
+
+**Fixes:**
+- Stay at or below 2200 MHz for 40 CU
+- Keep voltage under 1000 mV at high clocks
+- If hard lock occurs at moderate settings, reduce max frequency or voltage further
+- Higher CPU overclock lowers GPU hard lock threshold — undervolt CPU when pushing GPU (big_trov, hojnikb)
+- No workaround for the secondary power limit yet; shunt mod may be required (big_trov)
+
+---
+
+## Flash Failed -- Board Won't POST
+
+**Recovery (source: boot.md):**
+1. **Hardware programmer required:** CH341A or Raspberry Pi Pico with SOP8 clip
+   -- (Note: our file said CH347T. Corrected to match source boot.md line 845. CH347T may also work -- (need confirmation))
+2. Flash chip: `BIOS_A1` (Winbond W25Q128JVSQ 16MB per flashing.md, or W25Q64 8MB per boot.md -- check your board revision)
+3. Command:
+   ```bash
+   sudo flashrom -p ch341a_spi -w BC250_3.00_CHIPSETMENU.ROM
+   ```
+   -- (Note: programmer name corrected from `ch347_spi` to `ch341a_spi` to match source hardware)
+
+---
+
+## 640x480 Resolution in Games
+
+**Symptoms:** Games render at 640x480 regardless of in-game settings. Affects multiple titles.
+
+**Cause:** Faulty EDID detection from DP-to-HDMI adapters or display handshake issues.
+
+**Fixes:**
+1. Use a native DisplayPort cable instead of adapters
+2. Try a different DP-to-HDMI adapter
+3. Check monitor EDID emulation settings if available
+
+## VRS Crashes in Doom: The Dark Ages
+
+**Symptoms:** Game crashes immediately with VRS-related errors. Some users also required +10 mV over previously-stable settings at 40 CU (hojnikb, May 2026).
+
+**Cause:** Variable Rate Shading (VRS) commands are not supported on Cyan Skillfish GPU, causing the Vulkan driver to crash. Specific shaders/instructions in some games can trigger bad CUs that pass synthetic benchmarks — e.g., Dinkum crashes above 1700 MHz at 40 CU (mikecmp, May 2026).
+
+**Fix:** Use the Vulkan_NullVRS layer by bangstk (see [08-Display & Audio](08-display-and-audio.md) for install).
+
+**Fix:** Use the Vulkan_NullVRS layer by bangstk:
+```bash
+git clone https://github.com/bangstk/Vulkan_NullVRS.git
+cd Vulkan_NullVRS
+make
+sudo make install
+```
+Steam launch option: `Vulkan_NullVRS=1 %command%`
+
+---
+
+## Debugging Commands (Quick Reference)
+
+```bash
+# Check kernel version
+uname -r
+
+# Check Mesa version (source: quick-reference.md, display.md)
+glxinfo | grep "OpenGL version"
+
+# Check Vulkan device (source: quick-reference.md, display.md)
+vulkaninfo | grep deviceName
+# Should show: AMD Radeon Graphics (RADV GFX1013)
+
+# Check GPU frequency (source: governor.md)
+cat /sys/class/drm/card1/device/pp_dpm_sclk
+
+# Check governor status (source: governor.md)
+systemctl status cyan-skillfish-governor-smu
+
+# Check boot errors
+dmesg | grep -i "error\|fail\|amdgpu\|acpi"
+
+# Check GPU load (source: performance.md)
+cat /sys/class/drm/card1/device/gpu_busy_percent
+
+# Check temperatures (source: sensors.md)
+sensors
+
+# Check SuperIO sensors (source: sensors.md)
+find /sys -name "temp*_input" 2>/dev/null | while read f; do
+  echo "$f: $(cat $f)"; done
+
+# Check GPU renderer (should NOT be llvmpipe) (source: performance.md)
+glxinfo | grep "OpenGL renderer"
+```
+
+---
+
+## Important Reminders
+
+- Never use 6-pin to 8-pin PCIe adapters for power delivery -- they will melt -- (need confirmation; not found in source docs; reportedly from Discord)
+- Never flash the `SIO1_R` chip (Macronix MX25L4006E) -- you will brick the SuperIO -- (need confirmation; not found in source docs; reportedly from Discord)
+- Never set GPU voltage below 700 mV -- GPU will lock to 1500 MHz (source: governor.md, stability.md)
+- Never use Smokeless_UMAF -- can cause permanent damage (source: quick-reference.md)
+- Always clear CMOS after BIOS flash (source: boot.md, display.md, quick-reference.md)
+- Always disable IOMMU in BIOS (source: boot.md, display.md, stability.md, quick-reference.md)
+- Always use passive DP-to-HDMI for audio (source: display.md)
+- Use kernel 6.18.18 LTS (recommended), 6.17.11+, or 6.12.x-6.14.x LTS (avoid 6.15.0-6.15.6 and 6.17.8-6.17.10) (source: boot.md, display.md, performance.md, quick-reference.md)
