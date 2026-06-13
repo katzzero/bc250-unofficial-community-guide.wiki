@@ -8,6 +8,7 @@
 
 | # | File | Topic |
 |---|------|-------|
+| 00 | [From Zero to Gaming](00-from-zero-to-gaming.md) | Quick-start setup guide (PSU → OS → gaming) |
 | 01 | [Hardware Specifications](01-hardware-specs.md) | Board specs, components, physical dimensions |
 | 02 | [BIOS & Firmware](02-bios-and-firmware.md) | BIOS flashing, VRAM config, modded BIOS files |
 | 03 | [Power Supply Guide](03-power-supply-guide.md) | PSU options with verified specs & purchase links |
@@ -19,7 +20,8 @@
 | 09 | [WiFi & Peripherals](09-wifi-and-peripherals.md) | WiFi/BT adapters, USB accessories, storage |
 | 10 | [Troubleshooting](10-troubleshooting.md) | Error messages, fixes, debugging commands |
 | 11 | [Community & Resources](11-community-and-resources.md) | Links, Discord, timeline, credits |
-| 12 | [AI Inference & LLMs](12-ai-inference.md) | llama.cpp, Ollama, Stable Diffusion, ROCm status |
+| 12 | [Case Mods & Enclosures](12-case-mods.md) | 3D-printable case designs, AIO mounts, community projects |
+| 13 | [AI Inference & LLMs](12-ai-inference.md) | llama.cpp, Ollama, Stable Diffusion, ROCm status |
 
 ---
 

@@ -1,6 +1,7 @@
 **BC-250 Unofficial Community Guide**
 
 - [[Home]]
+- [[00-from-zero-to-gaming|From Zero to Gaming]]
 - [[01-hardware-specs|Hardware Specifications]]
 - [[02-bios-and-firmware|BIOS & Firmware]]
 - [[03-power-supply-guide|Power Supply Guide]]
@@ -12,6 +13,7 @@
 - [[09-wifi-and-peripherals|WiFi & Peripherals]]
 - [[10-troubleshooting|Troubleshooting]]
 - [[11-community-and-resources|Community & Resources]]
+- [[12-case-mods|Case Mods]]
 - [[12-ai-inference|AI Inference & LLMs]]
 - [[changelog|Changelog]]
 - [[CONTRIBUTING|Contributing]]
