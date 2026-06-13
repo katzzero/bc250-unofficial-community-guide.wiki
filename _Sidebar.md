@@ -13,7 +13,7 @@
 - [[09-wifi-and-peripherals|WiFi & Peripherals]]
 - [[10-troubleshooting|Troubleshooting]]
 - [[11-community-and-resources|Community & Resources]]
-- [[12-case-mods|Case Mods]]
+- [[13-case-mods|Case Mods]]
 - [[12-ai-inference|AI Inference & LLMs]]
 - [[changelog|Changelog]]
 - [[CONTRIBUTING|Contributing]]
