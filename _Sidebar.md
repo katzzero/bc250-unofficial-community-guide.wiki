@@ -1,4 +1,4 @@
-**BC-250 Guide**
+**BC-250 Unofficial Community Guide**
 
 **Start Here**
 - [[Home]]
