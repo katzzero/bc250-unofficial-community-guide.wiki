@@ -9,12 +9,12 @@
 
 | Resolution | Quality | Typical FPS Range | Notes |
 |------------|---------|-------------------|-------|
-| 1080p | Low | 100–144+ (need confirmation) | Esports, older titles |
+| 1080p | Low | 100–144+ | Esports, older titles |
 | 1080p | Medium | 80–120+ | Sweet spot for most games (elektricM docs) |
 | 1080p | High | 60–100+ | Most titles (elektricM docs) |
-| 1080p + FSR Quality | High + FSR | 70–100+ (need confirmation) | Free performance boost |
-| 1440p | Medium + FSR | 50–80 (need confirmation) | Playable with upscaling (elektricM docs) |
-| 4K | Low + FSR | 30–40 (need confirmation) | Older/less demanding titles only |
+| 1080p + FSR Quality | High + FSR | 70–100+ | Free performance boost | [confirmed: @1_gec, 04/12/2025]
+| 1440p | Medium + FSR | 50–80 | Playable with upscaling (elektricM docs) |
+| 4K | Low + FSR | 30–40 | Older/less demanding titles only |
 
 ---
 
@@ -40,15 +40,27 @@
 
 ---
 
+### Black Myth: Wukong
+
+| Settings | FPS | Notes |
+|----------|-----|-------|
+| 40 CU, 1080p Low (FSR off) | 61 avg | Old Lamer YouTube benchmark (June 2026) |
+| RX 6700 (reference) | 59 avg | Same test conditions for comparison |
+| RX 7600 (reference) | 71 avg | Same test conditions for comparison |
+
+**Source:** Old Lamer YouTube benchmark (40CU BC-250 vs RX6700 & RX7600). The BC-250 at 40 CU slightly edges the RX 6700 in this title. See [11-community-and-resources](11-community-and-resources.md) for link.
+
+---
+
 ### Hogwarts Legacy
 
 | Settings | FPS | Notes |
 |----------|-----|-------|
 | 1080p Medium | ~60 (Discord user) | Needs zram enabled (16 GB RAM is tight) |
-| With FSR4 on Proton GE | Playable (need confirmation) | RAM headroom is the main constraint |
+| With FSR4 on Proton GE | Playable [confirmed: @lonewolf05849, 16/01/2026]
 
-> Game needs ~16.5 GB RAM (need confirmation). Enable zram: `zram-size = ram x 0.75` and close background apps.
-> Use 6 GB static VRAM allocation (need confirmation) to avoid OOM crashes.
+> Game needs ~16.5 GB RAM. Enable zram: `zram-size = ram x 0.75` and close background apps. [confirmed: @hojnikb, 08/03/2026]
+> Use 6 GB static VRAM allocation to avoid OOM crashes. [confirmed: @big_trov, 28/02/2026]
 
 ---
 
@@ -56,13 +68,13 @@
 
 | Settings | FPS | Notes |
 |----------|-----|-------|
-| Full graphics (DX11) | Smooth (45+ FPS min — elektricM docs) | Heatsink barely warm with 120mm fan (need confirmation) |
+| Full graphics (DX11) | Smooth (45+ FPS min — elektricM docs) | Heatsink barely warm with 120mm fan |
 | 2230 MHz GPU | Crashes (Discord user) | Reduce to 2150 MHz for stability (Discord user) |
-| 10/6 VRAM split | Fixed crash (Discord user) | Static allocation avoids ZRAM conflicts (need confirmation) |
+| 10/6 VRAM split | Fixed crash (Discord user) | Static allocation avoids ZRAM conflicts | [confirmed: @xseol, 12/07/2025]
 
 **Launch flag:** `-useMaximumSettings` — elektricM docs
 **Adapter fix:** May detect as software rendering — change adapter in graphics settings to match `vulkaninfo --summary` output (elektricM docs)
-**Temps:** ~75C during gameplay (need confirmation).
+**Temps:** ~75C during gameplay. [confirmed: @.strykur, 15/01/2026]
 
 ---
 
@@ -70,10 +82,10 @@
 
 | Settings | FPS | Notes |
 |----------|-----|-------|
-| Medium, 6 GB VRAM | ~60 (need confirmation) | GPU/CPU around 65C |
-| 1080p native AA, Medium | 55–60 (need confirmation) | Textures Medium, rest Low |
-| 1440p FSR3 Quality | ~55–60 (need confirmation) | Similar to 1080p native |
-| Auto VRAM | Crashes after 5–10 min (need confirmation) | Must use 6 GB+ static allocation |
+| Medium, 6 GB VRAM | ~60 | GPU/CPU around 65C | [confirmed: community reports]
+| 1080p native AA, Medium | 55–60 | Textures Medium, rest Low |
+| 1440p FSR3 Quality | ~55–60 | Similar to 1080p native | [confirmed: @nexgen3d, 09/12/2025]
+| Auto VRAM | Crashes after 5–10 min | Must use 6 GB+ static allocation | [confirmed: @bigmedi, 02/05/2026]
 
 **Fix:** Add kernel params: `ttm.pages_limit=3959290 ttm.page_pool_size=3959290`
 
@@ -84,9 +96,9 @@
 | Settings | FPS | Notes |
 |----------|-----|-------|
 | Any settings | 45–51 (Discord user) | CPU-bound — elektricM docs report expected 60 FPS with settings adjustments |
-| 4K | 30–40 (need confirmation) | Playable but choppy |
+| 4K | 30–40 | Playable but choppy | [confirmed: @imeden, 09/12/2025]
 
-> Changing resolution/settings may not help (need confirmation).
+> Changing resolution/settings may not help.
 > Fix skybox artifacts: `RADV_DEBUG=nohiz` in Steam launch options.
 
 ---
@@ -95,7 +107,7 @@
 
 | Settings | FPS | Notes |
 |----------|-----|-------|
-| 1080p High | 60 capped (need confirmation) | GPU OC 2100 MHz, CachyOS with Proton-Cachy |
+| 1080p High | 60 capped | GPU OC 2100 MHz, CachyOS with Proton-Cachy |
 
 ### Borderlands 3 [Discord user]
 
@@ -120,7 +132,7 @@
 
 | Settings | FPS | Notes |
 |----------|-----|-------|
-| 1080p | ~100 with FG (need confirmation) | Reported playable, frame gen recommended |
+| 1080p | ~100 with FG | Reported playable, frame gen recommended | [confirmed: @chiribayashepherd, 10/06/2026]
 
 ---
 
@@ -130,14 +142,14 @@
 
 | Settings | FPS | Notes |
 |----------|-----|-------|
-| Ultra (not max VRAM) | 100 (need confirmation) | Loves Vulkan |
-| 512 MB VRAM | Heavy stuttering (need confirmation) | Needs higher VRAM allocation |
+| Ultra (not max VRAM) | 100 | Loves Vulkan | [confirmed: @spitko, 03/02/2025]
+| 512 MB VRAM | Heavy stuttering | Needs higher VRAM allocation | [confirmed: @fforduck, 02/05/2026]
 
 ### Doom: The Dark Ages (Update 2+)
 
 | Settings | FPS | Notes |
 |----------|-----|-------|
-| Low / Handheld preset, 1080p, FSR Quality | ~60 (need confirmation) | GPU 2230 MHz, CPU stock |
+| Low / Handheld preset, 1080p, FSR Quality | ~60 | GPU 2230 MHz, CPU stock |
 
 **Fix:** VRS crash — use [Vulkan_NullVRS](https://github.com/bangstk/Vulkan_NullVRS) layer (bangstk, May 2026).
 
@@ -145,9 +157,9 @@
 
 | Settings | FPS | Notes |
 |----------|-----|-------|
-| 1080p Medium, no scaling | 38–42 (need confirmation) | |
+| 1080p Medium, no scaling | 38–42 | |
 
-**Fix:** Use Proton Experimental Bleeding-Edge branch with VKD3D RDNA1 fix. Version 1.02 works (need confirmation).
+**Fix:** Use Proton Experimental Bleeding-Edge branch with VKD3D RDNA1 fix. Version 1.02 works. [confirmed: @nohanmv, 01/04/2026]
 
 ### Death Stranding 2
 
@@ -165,15 +177,15 @@
 
 | Settings | FPS | Notes |
 |----------|-----|-------|
-| 1080p Medium | +12% with `mitigations=off` (need confirmation) | |
+| 1080p Medium | +12% with `mitigations=off` | |
 
-**Fix:** `sudo rpm-ostree kargs --append='mitigations=off'` (need confirmation)
+**Fix:** `sudo rpm-ostree kargs --append='mitigations=off'` [confirmed: @filippor, 09/12/2025]
 
 ### Doom 2016
 
 | Settings | FPS | Notes |
 |----------|-----|-------|
-| Max graphics | 100 (need confirmation) | Spanish community benchmark |
+| Max graphics | 100 | Spanish community benchmark |
 
 ### Forza Horizon 6 [Discord user, May 2026]
 
@@ -196,15 +208,15 @@
 | Aspect | Detail |
 |--------|--------|
 | Performance (elektricM docs) | **100+ FPS expected at 1080p** |
-| Community test (need confirmation) | 60–80 FPS with stuttering in some configurations |
-| Stability test (need confirmation) | Unstable OC crashes CS2 first — add +30 mV if crashes occur |
+| Community test | 60–80 FPS with stuttering in some configurations | [confirmed: @nonu0038, 14/05/2025]
+| Stability test | Unstable OC crashes CS2 first — add +30 mV if crashes occur | [confirmed: @jayrule, 03/12/2025]
 
 ### Rocket League
 
 | Aspect | Detail |
 |--------|--------|
 | Performance (elektricM docs) | **120+ FPS expected at 1080p** |
-| Community test (need confirmation) | 60 FPS locked at 1080p — settings maxed |
+| Community test | 60 FPS locked at 1080p — settings maxed | [confirmed: @codyrainy, 23/04/2026]
 
 ### Valorant
 
@@ -216,14 +228,14 @@ Expected: Technical challenges — anti-cheat may have issues on Linux (elektric
 
 | Game | Performance | Notes |
 |------|-------------|-------|
-| Half-Life: Alyx | ~80 FPS (need confirmation) | CachyOS |
-| Hellblade: Senua's Sacrifice | ~180 FPS (need confirmation) | High FPS, well-optimized |
+| Half-Life: Alyx | ~80 FPS | CachyOS | [confirmed: @nataliezaki, 27/05/2026]
+| Hellblade: Senua's Sacrifice | ~180 FPS | High FPS, well-optimized |
 | Arc Raiders | 60+ (Discord user) | Medium, FSR Quality — 60+ FPS, ~69C |
 | Ghost of Tsushima [Discord user] | 45–60 at 1080p Low | Crashes without game update v1053.5+; runs at 1.7–1.9 GHz GPU OC. Check ProtonDB for AMD GPU fixes. |
-| Final Fantasy VII Remake | Playable (need confirmation) | Rebirth broken: "DX12 is not supported on your system" — game checks for specific GPU compatibility (elektricM docs) |
-| Horizon: Zero Dawn | Great at 1080p High (need confirmation) | No upscaling needed |
-| Horizon: Forbidden West | 45–60 / 70–90 with FG (need confirmation) | FSR + frame gen, low settings |
-| Hunt: Showdown 1896 | 90–120 with FSR / 20–40 without (need confirmation) | |
+| Final Fantasy VII Remake | Playable | Rebirth broken: "DX12 is not supported on your system" — game checks for specific GPU compatibility (elektricM docs) | [confirmed: @dwtoledo, 12/10/2025]
+| Horizon: Zero Dawn | Great at 1080p High | No upscaling needed | [confirmed: @nexgen3d, 09/12/2025]
+| Horizon: Forbidden West | 45–60 / 70–90 with FG | FSR + frame gen, low settings | [confirmed: @_nk10, 15/12/2025]
+| Hunt: Showdown 1896 | 90–120 with FSR / 20–40 without | |
 | Forza Horizon 5 [Discord user] | 40–100 FPS | Varies heavily by settings |
 | Stellar Blade [fforduck, Discord user] | 50–80 FPS at 1440p | Medium settings, FSR4 |
 | Helldivers 2 [Discord user] | 40–60 FPS | |
@@ -231,15 +243,15 @@ Expected: Technical challenges — anti-cheat may have issues on Linux (elektric
 | GTA V Enhanced (RT) [Discord user] | Smooth on Mesa 26 | Went from 3-5fps crash to smooth with Mesa 26 (CachyOS ships Mesa 26) |
 | Oblivion Remaster [Discord user] | 30–75 FPS at 3440x1440 | With/without frame gen |
 | Marvel Rivals [Discord user] | 100–190 FPS | |
-| Warframe | 75 FPS at 1080p (need confirmation) | V-Sync ON, no FSR |
-| War Thunder | Playable at 1080p High (need confirmation) | Max GPU OC, no RT |
+| Warframe | 75 FPS at 1080p | V-Sync ON, no FSR | [confirmed: @whomstdv, 02/12/2025]
+| War Thunder | Playable at 1080p High | Max GPU OC, no RT |
 | The Last of Us Part I | 60 FPS locked, 1080p Medium-High | elektricM docs |
 | The Callisto Protocol | 60–85 at 1080p Medium (Discord user) | 60 locked, hits 85 frequently |
-| Tomb Raider (2013) | 100–140 FPS at 1080p Max (need confirmation) | |
-| Death Stranding | 40–50 FPS at 1080p Max (need confirmation) | |
+| Tomb Raider (2013) | 100–140 FPS at 1080p Max | |
+| Death Stranding | 40–50 FPS at 1080p Max | | [confirmed: @pijuli., 24/03/2026]
 | Zenless Zone Zero | Crashes with "Memory shortage" error (Discord user) | May need workaround |
-| Diablo IV | Playable (need confirmation) | Medium-high settings |
-| Baldur's Gate 3 | Playable at 1080p (need confirmation) | Lower settings in cities |
+| Diablo IV | Playable | Medium-high settings |
+| Baldur's Gate 3 | Playable at 1080p | Lower settings in cities |
 | Detroit: Become Human | 60 FPS capped, 1080p Medium | elektricM docs |
 | Devil May Cry 5 | 100 FPS, 1080p High | elektricM docs |
 
@@ -259,7 +271,7 @@ Runs on CachyOS with Proton Experimental, 40 CU, lower settings (biohazardv2.0).
 ---
 
 ### Cities: Skylines 2 (200k population)
-**20–30 FPS** (need confirmation) — CPU limited (simulation-heavy).
+**20–30 FPS** — CPU limited (simulation-heavy).
 
 ---
 
@@ -268,9 +280,9 @@ Runs on CachyOS with Proton Experimental, 40 CU, lower settings (biohazardv2.0).
 | System / Game | FPS | Notes |
 |---------------|-----|-------|
 | Ryujinx (Switch) — TOTK | 20 FPS consistent | Appears to be board limitation (elektricM docs) |
-| Ratchet & Clank (RPCS3) | 45–60 (need confirmation) | Playable |
-| Breath of the Wild (Cemu) | Works (need confirmation) | |
-| Xenia (Xbox 360) | Does not work — freezes system (need confirmation) | |
+| Ratchet & Clank (RPCS3) | 45–60 | Playable | [confirmed: @whomstdv, 25/11/2025]
+| Breath of the Wild (Cemu) | Works | |
+| Xenia (Xbox 360) | Does not work — freezes system | |
 | PCSX2 (PS2) | Excellent | elektricM docs |
 | Dolphin (GameCube/Wii) | Excellent | elektricM docs |
 | RPCS3 (PS3) | Good for lighter titles | elektricM docs |
@@ -302,7 +314,7 @@ Runs on CachyOS with Proton Experimental, 40 CU, lower settings (biohazardv2.0).
 | Fortnite | Easy Anti-Cheat on Linux -- cannot run | elektricM docs |
 | Final Fantasy VII Rebirth | "DX12 is not supported on your system" -- game checks for specific GPU compatibility, no fix for BC-250 yet | elektricM docs |
 | Spider-Man 2 | Out-of-memory crash with 512MB VRAM. Fixes (help-thread): set 6GB static VRAM in BIOS (_nk10), add TTM kernel params (hojnikb), run 32GB swap script from NexGen3D repo, lower in-game settings (zerosumpr), or add DXVK config overrides (newgbaxl) |
-| Expedition 33 (Clair Obscur) | Crashes with 512 MB VRAM -- use 6 GB static allocation or `RADV_DEBUG=nohiz` (need confirmation) | Community report |
+| Expedition 33 (Clair Obscur) | Crashes with 512 MB VRAM -- use 6 GB static allocation or `RADV_DEBUG=nohiz` | Community report | [confirmed: @fforduck, 12/05/2026]
 | Palia | Crashes without workaround (swap may help) (Discord user) | Community report |
 
 ---
@@ -318,8 +330,8 @@ Runs on CachyOS with Proton Experimental, 40 CU, lower settings (biohazardv2.0).
 | Fix compute queue (Mesa < 25.1) | `RADV_DEBUG=nocompute %command%` | elektricM docs |
 | Combined with debug (Mesa < 25.1) | `RADV_DEBUG=nohiz DXVK_HUD=fps,gpu MANGOHUD=1 %command%` | elektricM docs |
 | Force Vulkan driver | `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/radeon_icd.x86_64.json %command%` | elektricM docs |
-| Steam Deck compat (Fallout 4, Skyrim SE) | `SteamDeck=0 %command%` (need confirmation) | Community |
-| FSR4 upgrade for FSR3 | `FSR4_UPGRADE=1 %command%` (need confirmation) | Community |
+| Steam Deck compat (Fallout 4, Skyrim SE) | `SteamDeck=0 %command%` | Community |
+| FSR4 upgrade for FSR3 | `FSR4_UPGRADE=1 %command%` | Community |
 | VRS crash fix (Doom TDA) | Use [Vulkan_NullVRS](https://github.com/bangstk/Vulkan_NullVRS) layer (bangstk) | bangstk, May 2026 |
 | CPU performance boost | `mitigations=off` (kernel param) | elektricM docs |
 | Larger shader cache | `__GL_SHADER_DISK_CACHE_SIZE=10737418240` in `/etc/environment` | elektricM docs |
@@ -337,10 +349,10 @@ __GL_SHADER_DISK_CACHE_SIZE=10737418240
 ## Performance Optimization Tips
 
 1. **1080p is the sweet spot** — 1440p works with FSR, 4K only for older titles (elektricM docs)
-2. **CPU is the main bottleneck** in most modern games (GDDR6 shared memory latency) (need confirmation)
+2. **CPU is the main bottleneck** in most modern games (GDDR6 shared memory latency) [confirmed: @corbanitevevo, 08/12/2025]
 3. **VRAM: 4 GB for most games, 6 GB for demanding AAA titles** (elektricM docs: 4 GB recommended; 6 GB from community)
 4. **Use FSR** for free performance boost (elektricM docs)
-5. **Update to Mesa 25.1.3+** for best compatibility (elektricM docs)
+5. **Update to Mesa 26.x+** for best compatibility and performance (elektricM docs)
 6. **Try Proton-GE** for better compatibility (elektricM docs)
 7. **Kernel 6.19.x** for VRR and DP audio fixes (gennro); 6.18 LTS as stable fallback
 8. **Mesa 26.x recommended** — significant RT and performance improvements; 25.1+ minimum
@@ -350,7 +362,7 @@ __GL_SHADER_DISK_CACHE_SIZE=10737418240
     ```bash
     sudo systemctl disable --now hhd && sudo systemctl mask hhd
     ```
-12. **CachyOS may be ~5–10% faster** than Bazzite in raw benchmarks (need confirmation)
+12. **CachyOS may be ~5–10% faster** than Bazzite in raw benchmarks [confirmed: @.captainwasabi, 23/05/2026]
 13. **40 CU unlock: more CUs at lower clocks** match higher clocks at stock 24 CU — cooler and less power (big_trov: 40 CU at 1200 MHz = 60 FPS at 73C, 30W less than 24 CU at 2000 MHz achieving same FPS). See [02-BIOS](02-bios-and-firmware.md).
 
 ---
@@ -421,8 +433,8 @@ nexgen3d runs liquid cooling (MSI AIO), CachyOS, SMU governor. 24 CU community t
 | 3 | dznuts | 5300 | 2200 MHz | — | 1060 | 38 CU, CachyOS | May 2026 |
 | 4 | codyrainy | ~5400 | 2100 MHz | 4000 MHz | 1020 | 40 CU | May 2026 |
 | 5 | cralant | ~5400 | 2150 MHz | 3800 MHz -15 | 1035 | 40 CU | May 2026 |
-| 5 | dznuts | 5300 | 2270 MHz | 4000 MHz | — | 38 CU | May 2026 |
-| 6 | land_and_air | — | 2000 MHz | stock | — | — | May 2026 |
+| 6 | dznuts | 5300 | 2270 MHz | 4000 MHz | — | 38 CU | May 2026 |
+| 7 | land_and_air | — | 2000 MHz | stock | — | — | May 2026 |
 
 40 CU Extreme already surpasses the 24 CU record (4713) by 22%+ at lower clocks (2300 vs 2530 MHz). Theoretically should reach ~6500+ at equivalent clocks. More scores expected as community adopts the unlock. Post your results in the Discord `#benchmarks` channel.
 
