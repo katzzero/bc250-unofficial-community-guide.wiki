@@ -14,7 +14,7 @@
 | **How do I fix ACPI idle power draw?** | Install `bc250-acpi-fix` -- enables CPU C-States and P-States for lower idle power. GitHub: bc250-collective/bc250-acpi-fix. Requires dracut rebuild on Bazzite. | help-thread exports |
 | **How do I fix green screen / visual artifacts?** | Check CPU stability (increase voltage), GPU governor voltage too low (raise 25-50mV), VRAM overheating (add heatsinks). If persistent at stock settings, board may have faulty silicon. | Artifacts section below |
 | **Why is my CPU fan not spinning?** | J4003 header may need fan with detection pin grounded. Try different fan model. Check with multimeter for oxidized pins. Some fans require the 4th PWM pin to be connected. | help-thread: `None of The CPU fans I try work` |
-| **Which OS should I use?** | Bazzite = easiest (pre-configured gaming), CachyOS = best performance + flexibility, Fedora/Arch = advanced users. | [05-OS Installation](05-os-installation.md) |
+| **Which OS should I use?** | CachyOS = community default, best stability + performance for 40 CU. Bazzite = console-like BUT needs testing branch (stable kernel 6.17.7 is too old). | [05-OS Installation](05-os-installation.md) |
 | **How do I recover from a bricked BIOS?** | Use CH341A or Raspberry Pi Pico on J4004 header with SOP8 clip. Flash chip: BIOS_A1 (Winbond W25Q128JVSQ, 16MB). Always backup first. | Flash Failed section below |
 | **No audio over DisplayPort?** | Use a passive (not active) DP-to-HDMI adapter. Update to kernel 6.19.10+ for DP audio fix. USB audio adapter ($10) as fallback. | [08-Display & Audio](08-display-and-audio.md) |
 | **How do I reduce idle power draw?** | ACPI fix (see above) + cyan-skillfish-governor (dynamically scales GPU, reducing idle freq) + disable unnecessary USB devices in BIOS. Typical idle: 60-70W with governor + ACPI fix; SMU profile 0 saves ~15W vs profile 3. | ACPI fix repo, governor docs |
@@ -28,7 +28,7 @@
 **Checklist:**
 1. **Clear CMOS** - remove CR2032 battery for 60 seconds, press power button 5x
 2. **Try a different PSU** - bad PSU is the #1 cause
-3. **Check Q11 transistor** near the Nuvoton chip (can get knocked off)
+3. **Check Q11 transistor** near the Nuvoton chip (can get knocked off). Replacement parts (SOT-23 NPN): **MMBT4401LT1** (original, marking "S1A"), **BS170FTA**, or **MMBT3904-R1 40V** (hazy6401, redpacman724, Jun 2026).
 4. **Reseat RAM** (it's soldered, but check connections)
 5. **Hardware flash BIOS** with CH341A or Raspberry Pi Pico
 6. **Check for short circuits** - plastic washers on wrong side of mounting screws
@@ -40,11 +40,15 @@
 
 ## Power On For 1 Second Then Off (No POST)
 
-**Symptoms:** Board powers on for about 1 second, then shuts off. No display, no USB power.
+**Symptoms:** Board powers on for about 1 second, red and blue LEDs blink, then immediately shuts off with a distinctive click from the PSU. No display, no USB power.
 
-**Cause:** Most commonly a faulty PSU. A Metalfish 500W unit was confirmed as the cause in one case -- swapping to a Corsair SF750 resolved it immediately (gredzikk).
+**Cause:** PSU detecting a short circuit and triggering over-current protection. Most commonly a faulty PSU. A Metalfish 500W unit was confirmed as the cause in one case -- swapping to a Corsair SF750 resolved it immediately (gredzikk). Metalfish 600W units also confirmed to trigger false short-circuit detection (fuzzy_dux, big_trov, Jun 2026).
 
-**Fix:** Try a different known-working PSU before assuming the board is dead. BIOS reflash via CH341 programmer did not help in this case -- the PSU was the root cause.
+**Fix:** Try a different known-working PSU before assuming the board is dead. Also check:
+1. No 12V wires mixed up with GND
+2. Remove any metal debris from cutting heatsink fins (shavings can short pins)
+3. Try a different PCIe port on the PSU
+4. BIOS reflash via CH341 programmer did not help in one confirmed case -- the PSU was the root cause.
 
 ---
 
@@ -114,6 +118,76 @@ See [11-community-and-resources](11-community-and-resources.md) for latest statu
 **Warning:** If you get a green screen (or black screen with proper DP cable) during Bazzite installation or repeatedly during use, this may indicate **hardware failure** -- broken solder balls under the GDDR6 memory ICs.
 
 **Fix:** Requires reballing all GDDR6 ICs and replacing any shorted ICs. jayawesome completed this repair successfully: after reballing and replacing one shorted IC, the board ran stable 24/7. This is advanced hardware repair, not a software fix.
+
+**Software alternative:** Green screen crashes on Bazzite during idle/Steam downloads (but NOT during gaming) may be an OS issue rather than hardware failure. Multiple users (evo9899, Jun 2026) reported that switching to CachyOS resolved persistent green screen crashes, suggesting a corrupted Bazzite install or configuration conflict. Before concluding hardware failure, test with a different OS or try reinstalling Bazzite from scratch.
+
+### ATX Auto-Power-On Mod — Wrong Pin Connection
+
+**Symptom:** After performing the ATX PSU auto-power-on mod, the board shows a solid red light, fans ramp to maximum, and no display appears — all triggered when the PSU switch is flipped (without pressing the power button).
+
+**Cause:** The PS_ON pin was bridged to COM (ground) instead of **+5VSB (standby power)**. Bridging to ground immediately forces the PSU on, triggering the board's protection.
+
+**Fix (endangered.species):** Connect PS_ON (green wire on 24-pin ATX) to +5VSB (purple wire), NOT to COM/GND. The +5VSB standby rail provides the correct signal to control PSU power state. Double-check your wiring before powering on.
+
+### Elden Ring / CPU-Bound Games — Core 0 Affinity Workaround
+
+**Symptom:** Elden Ring cannot reach 60 FPS even at 480p. The game has a known bug that overloads CPU Core 0, making it a single-core bottleneck. Other CPU-bound games may have similar behavior (matearz, fabiiii_, Jun 2026).
+
+**Fix A — htop (temporary):**
+```bash
+sudo htop
+# Find the game process, press 'a', deselect CPU 0 with Space, press Enter
+```
+
+**Fix B — Steam launch option (permanent):**
+```
+WINE_CPU_TOPOLOGY=11:1,2,3,4,5,6,7,8,9,10,11 %command%
+```
+
+This prevents the game from using Core 0, distributing work across the remaining 5 cores. (kaferlord, pops1cl)
+
+### GPU-Bound Games — Split Lock Mitigation Disable
+
+**Symptom:** CPU-intensive games underperform on BC-250. The unified GDDR6 memory has higher latency than DDR4/DDR5, which amplifies the penalty of split-lock mitigations enforced by the Linux kernel.
+
+**Fix (dejan_994, pops1cl, Jun 2026):**
+```bash
+sudo sysctl kernel.split_lock_mitigate=0
+```
+
+By default on x86, Linux restricts applications to holding one split lock at a time (DoS prevention). Disabling this removes that bottleneck. Particularly effective on BC-250 due to GDDR6 latency characteristics.
+
+### MangoHud Frame Pacing Issues
+
+**Symptom:** Sawtooth pattern in frame time graph. Games feel like "slow-motion" despite displaying 60 FPS. Present on both GameScope and Desktop mode, on CachyOS and Bazzite (loris_kujo, Jun 2026).
+
+**Fix (brillaglacielle, Jun 2026):** Turn off MangoHud completely. With MangoHud disabled, the sawtooth frame pattern disappears and the game returns to normal speed.
+
+### GPU Governor — Config Parse Error on Start
+
+**Symptom:** Governor installed but refuses to start. Log shows config file parse errors. Common on Bazzite with kernel 6.17.7 (god_of_onions, Jun 2026).
+
+**Fix (big_trov, Jun 2026):** The `[frequency-range]` lines must NOT contain the `MHz` suffix:
+```toml
+# WRONG — "MHz" suffix breaks parser
+[frequency-range]
+max = 1850MHz
+
+# CORRECT
+[frequency-range]
+max = 1850
+```
+Also try restoring the default config file: reinstall the governor package or copy from `/etc/cyan-skillfish-governor-smu/`.
+
+### GPU Stuck at Wrong Frequency
+
+**Symptom:** Governor running but GPU never reaches the top safe-point frequency. Config says 2000 MHz but GPU stays at 1850 MHz even under full load. Temps are fine (boilerkim, Jun 2026).
+
+**Fixes (lonewolf05849, hashtagoctothorp, boilerkim, Jun 2026):**
+1. Check `[frequency-range] max` in config.toml — may be set lower than expected
+2. **Restart governor** after config change: `sudo systemctl restart cyan-skillfish-governor-smu`
+3. If still stuck: voltage at target frequency may be too low on default. Increase by 30-40mV. Example: `[2000, 1000]` instead of `[2000, 980]`
+4. Verify with: `sudo systemctl status cyan-skillfish-governor-smu`
 
 ---
 
@@ -435,8 +509,11 @@ Does not break VRAM or temperature readings. No MangoHud config changes needed.
 
 **Status (May 2026):** Sleep does not work on BC-250 (pops1cl). Hibernate was working on Bazzite in December 2025 but is broken on CachyOS as of May 2026 — kernel bug suspected (essdee4336, pops1cl). Even swap file/partition approaches fail; system doesn't shut down properly for hibernate.
 
+**Root cause (Jul 2026):** The SMU (System Management Unit) on the BC-250 is a PS5-customized variant, not the standard AMD SMU. Sleep/suspend is handled entirely by the SMU, and Sony customized the sleep commands for PS5 — the BC-250 doesn't have the hardware or firmware to respond to standard AMD sleep commands (ded811, Jul 2026). See [02-BIOS & Firmware](02-bios-and-firmware.md) for SMU reverse engineering progress.
+
 **Workaround:**
 - Use shutdown/reboot instead of suspend/hibernate
+- ded811 is working on a sleep-like mode using black screen savor + clock minimization
 - Re-enable kscreenlocker/lockscreen after resume (CachyOS)
 - Use USB DAC for audio as fallback (see [08-Display & Audio])
 
