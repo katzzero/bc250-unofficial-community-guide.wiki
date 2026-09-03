@@ -198,6 +198,8 @@ Community testing shows CU count has minimal impact on idle power:
 
 Downclocking the GPU to 10 MHz works, but 1 MHz crashes the kernel driver (pops1cl, May 2026). The default minimum frequency in the governor config has been bumped from 400 MHz to 500 MHz.
 
+**Warning:** setting the minimum frequency to 500 MHz can cause crashes at idle (screen goes black with audio still playing) while full load remains stable. Keeping the minimum at 1000 MHz or higher avoids this — likely related to the GPU entering a low-power state the driver cannot recover from (community reports, Aug 2026). For best results, aim for 4 GHz CPU + GPU minimum ≥1000 MHz as the efficiency sweet spot.
+
 ### After Changing Config
 
 ```bash
@@ -230,10 +232,20 @@ Unlocking all 8 CPU cores breaks GPU clock reporting (`pp_dpm_sclk` shows nonsen
    fix-metrics = true
    fix-freq = true
    ```
+   Now available in a tagged release: **v0.4.12** — release notes list "add fix-freq option for 8 core reporting problem (be9537f)" (filippor/cyan-skillfish-governor releases, referenced by jmexp, 16/08/2026).
    ⚠️ Arch repo version may lag behind — if `fix-freq` isn't available, build from the `filippor/cyan-skillfish-governor` repo directly (e.g. `yay -S --editmenu cyan-skillfish-governor-smu`, update version/URL, stub b2sums with SKIP — hexxeh, Aug 2026).
 2. **Kernel patch** (keroppl_wizard) — see [02-bios-and-firmware.md](02-bios-and-firmware.md) 8-core metrics fix options.
 
-Reported working on 8-core boards — GPU frequency reads correctly again (community reports, Aug 2026; hexxeh and lordantares confirmed the config option and the AUR build workaround on kernel 7.1-era CachyOS).
+Reported working on 8-core boards — GPU frequency reads correctly again (community reports, Aug 2026; hexxeh and lordantares confirmed the config option and the AUR build workaround on kernel 7.1-era CachyOS; dizzey0709 confirmed the updated governor restores GPU freq reporting "without kernel changes", Aug 9 2026).
+
+> Note: some users on the metrics rabbit hole found that reading SMU "table 3" is unstable — the GPU triggers "graphics reset" events constantly (keroppl_wizard, Aug 4 2026). keroppl investigated filling table 3 with full per-core metrics data ("Supposedly theres a table 3 that can be filled out with full unabridged data") but the mailboxes are blocked (Aug 6 2026). The userspace `fix-freq`/`fix-metrics` approach (or higorprado's mapping) is the practical fix rather than reading table 3 directly.
+
+> **SMU read-concurrency crashes (higorevop, 17/08/2026):** theory that many crashes came from read concurrency within the SMU (governor + kernel patch both polling). gabriwar: "governor hogs smu … create races on gpu related operations". FilippoR's kernel patch makes the governor read directly from the kernel instead; higorevop ran OCCT in 12-hour sessions on it and reports "the system is much more stable even without the settings that reduced the readings". Related: in the [CachyOS] BC-250 kernel+Mesa repository (_mastag), the kernel patches already fix telemetry at source (`gpu_metrics` `average_gfx_activity`, `gpu_busy_percent`, real `GetGfxclkFrequency` reads for `freq1_input`), so enabling fix-freq/fix-metrics there only adds redundant bind mounts (repo docs, Aug 2026).
+> ⚠️ Known regression to watch (fforduck, 14/08/2026): latest Skillfish governor update via AUR — with Kernel metrics mode the min frequency shows 1000 MHz vs 300 MHz in SMU mode.
+
+> **Open question (Aug 13 2026):** yrouel86 hypothesizes the "stuck at 1500 MHz" behavior may come from a **GFX DPM feature bit missing in the SMU features mask** — if so, setting the feature bit (e.g. via the SMU core-mask write primitive, now that arbitrary mask writes are possible) might make the card clock normally *without* the governor. Untested speculation as of Aug 2026 ("this if Claude isn't hallucinating it") — flagged for future research.
+
+> **Power profiles measured (filippor, Aug 10 2026):** governor profile setting changes wall power substantially — profile 3→1 drops 82 W → 65 W → 59 W at 500 MHz GPU, and under Furmark (2100 MHz / 1030 mV) 350 W → 280 W → 210 W with frame rate 148 → 85 → 45 FPS. Board-level shutdown limit ~12 W over, PSU-level ~4 W over. Useful reference for choosing a power-vs-performance profile.
 
 ### Governor v0.4.0 (May 2026)
 
@@ -360,6 +372,9 @@ The fix is a 3-patch kernel side + 3-patch Mesa/RADV side:
 - **Ready-made: included in [bc250-toolkit v1.1.0](https://github.com/redbeard1083/bc250-toolkit)** (rpf16rj, menu 11, Aug 2026) — the simplest path for CachyOS/Arch users.
 
 ---
+
+
+**32-bit games fallback fix (keroppl_wizard, Aug 8 2026):** Originally cidhems reported "+10% extra on Expanse Telltale with kernel-mesa patch in Debian; not working on 32bits games" — keroppl_wizard fixed the 32-bit fallback after that: "alright i fixed it. 32bit fallback should just work now. also made it build in release mode" and "robocop rogue city picked up some fps now" (keroppl_wizard, Aug 8 2026).
 
 ## PS5GPU-BC250 (GUI Controller)
 

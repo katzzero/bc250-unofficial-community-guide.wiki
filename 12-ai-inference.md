@@ -11,20 +11,31 @@
 | Tool | Status | Notes |
 |------|--------|-------|
 | **llama.cpp (Vulkan)** | Confirmed (elektricM radv.md) | Primary path. Pre-built Vulkan binaries work. Use `-ngl 999`. |
-| **llama.cpp (ROCm/HIP)** | Partial (Discord community) | hammercoral achieved 2.5-3x speedup over Vulkan but no guide published. As of May 2026, n3oney got partial results. |
+| **llama.cpp (ROCm/HIP)** | Partial (Discord community) | hammercoral achieved 2.5-3x speedup over Vulkan but no guide published. As of May 2026, neoney got partial results. |
 | **llama.cpp (RPC/distributed)** | Confirmed (xseol, Discord) | Multi-board via Ethernet. Performance limited by 1GbE. |
 | **Ollama (Vulkan)** | Confirmed (Discord community) | Works but lags behind standalone llama.cpp (~56% slower due to vendored old version akandr/bc250). |
 | **KoboldCPP** | Confirmed (Discord community) | Uses stablediffusion.cpp / GGML-Vulkan. |
 | **LM Studio** | Confirmed, suboptimal (Discord community) | VRAM/system RAM balancing issues on UMA. |
 | **Stable Diffusion (stablediffusion.cpp + Vulkan)** | Confirmed (Discord community) | 2x performance vs RX 6600 in one user's test. |
 | **vLLM** | Does not work (Discord community) | Not supported. Use llama.cpp RPC for multi-board. |
-| **PyTorch / ComfyUI** | Does not work (Discord community) | Vulkan support for torch does not extend to torchvision/torchaudio. |
+| **PyTorch / ComfyUI** | Partial — working via ROCm/HIP (gabriwar, Aug 2026) | Requires custom kernel patches + rocBLAS gfx1013 kernels. See [GabriWar/bc250-rocm-working](https://github.com/GabriWar/bc250-rocm-working) for complete setup guide. Caveats: kernel warm-up required before generating; VRAM OOM on larger batches (gabriwar, Aug 2026). |
 
 ### Why Vulkan and Not ROCm
 
 The BC-250 GPU is identified as **gfx1013** (Cyan Skillfish), a hybrid RDNA 1.5 architecture. ROCm does not officially support gfx1013 -- the GPU is absent from AMD's compatibility matrix (ROCm docs). The open-source TheRock project tracks gfx1010/gfx1011/gfx1012 but not gfx1013 (ROCm/TheRock). This means rocBLAS lacks pre-compiled kernels for this architecture, requiring manual compilation or workarounds (elektricM radv.md).
 
 For most users, the Vulkan backend via RADV is the reliable path. Recent llama.cpp Vulkan improvements (Wave32 flash attention PR #19625, graphics queue PR #20551) have closed much of the performance gap between Vulkan and HIP backends on AMD hardware (llama.cpp issue #15601).
+
+### ROCm/HIP Setup Guide (gabriwar, Aug 2026)
+
+**Repository:** [GabriWar/bc250-rocm-working](https://github.com/GabriWar/bc250-rocm-working)
+
+Stable Diffusion via ComfyUI with **PyTorch ROCm native backend** is now possible — the first published complete working guide. Requires kernel patches + rocBLAS gfx1013 kernels (gabriwar: "the kernel patch from neoney IS needed", 04/08/2026). Published by gabriwar on Aug 5, 2026 with full investigation notes. Root cause of prior failures identified: `hipFree` requests a TLB invalidation the board never performs, so reused virtual addresses keep translating through their previous mapping; the `bc250_flush_by_runlist=1` patch (rebuild the runlist on unmap) fixed it — 13/18 dirty runs → 0/18 (p = 3.7e-06).
+
+- **Benchmarks (SD 1.5, 512×512, dpmpp_2m + karras):** Sampler runs at **1.50 it/s** (24 steps in 16.0s). Full pipeline: **35.3 seconds** with VAE decode on CPU, **17.9 seconds** without decode (load + sample only). ~17 seconds per image reported by gabriwar (Aug 2026); repo later measured 14.1-14.5s warm with VAE on GPU.
+- **Performance scaling:** 8-core unlock gives ~15-20% more performance; 40 CU gives marginal gains in shader computation (gabriwar, Aug 2026).
+- **Caveats:** Early versions required a GPU warmup before generation (first-gen could produce trash output); the later runlist TLB fix removed that need. VRAM OOM on larger workloads. System freezes possible under heavy compute loads (see ROCm #6313 regression — geenight, May 2026).
+- **Limitation:** Unlike Vulkan which works out of box, ROCm still requires kernel modifications and manual compilation for gfx1013.
 
 ---
 
@@ -161,7 +172,7 @@ xseol's multi-board data (Discord):
 ROCm on gfx1013 (Cyan Skillfish) is **partial and has known regressions**:
 
 - **hammercoral** achieved working ROCm/HIP/PyTorch compute with "firmware on MEC changed, bios settings, recompiling multiple software stacks" but published no setup guide (Discord).
-- **n3oney** (May 2026): Got a single token via ROCm but failed when attempting to offload more layers (Discord).
+- **neoney** (May 2026): Got a single token via ROCm but failed when attempting to offload more layers (Discord).
 - **ROCm regression (geenight, May 2026):** Issue filed as ROCm #6313. BC-250 system freezes completely after compute workloads. Worked with ROCm 5.2 on Ubuntu 20.04, but newer versions cause full system freezes requiring power cycle. scallion_9883 confirmed building a custom HIP kernel and warned that memcpy + worker reaping can wedge the board.
 - rocBLAS aborts on detection because gfx1013 is not in the GPU list (elektricM radv.md).
 - RDNA1 architectures gfx1010/gfx1011 are build-passing in TheRock but gfx1013 is absent (ROCm/TheRock SUPPORTED_GPUS.md).
@@ -223,9 +234,13 @@ The BC-250 ships with 24 of 40 RDNA2 CUs active (16 harvested). These can be re-
 - **scallion_9883 HIP kernel work** (Discord bc250-chat) -- Custom HIP kernel for BC-250, ROCm debugging
 - **ROCm issue #6313** -- BC-250 system freeze after compute workloads. Filed by geenight, community investigation ongoing
 - **elektricM radv driver guide** -- RADV setup and LLM inference notes (elektricM.github.io/amd-bc250-docs/drivers/radv/)
+- **QuarkStar** (Ninnix, project-forums) -- Native C/Vulkan inference engine for Qwen3.8-27b and Qwen3.6-35B on the BC-250. Supports Unsloth Q8/IQ3_S quants, 20+ t/s on 27B, up to 100k context, disk KV, quantized KV (q8/q4). Performance comparable to vanilla llama.cpp (20-25 t/s on 27B with Vulkan), but aims for better overall UX (project-forums, Sep 2026)
+- **TechMakesArt/llama.cpp-bc250** -- llama.cpp fork tuned for the BC-250 (Aug 2026)
+- **LaurentZuijdwijk/llama.cpp** -- Adaptive speculative decoding (`--spec-draft-adaptive`) + Vulkan backend tuned for AMD Strix Halo -- 4.7x on structured output, 1.9x mainline prefill on MoE (Aug 2026)
+- **0xShug0/audio.cpp** -- minimax3 music inference running at Q8 on BC-250 via Vulkan, peaks at 14.5 GB VRAM for ~4 minute songs. Build: `./build/linux-vulkan-release/bin/audiocpp_server --ui --ui-management --backend vulkan --host 0.0.0.0 --port 8080` (bc250-chat, Aug 2026)
 
 ---
 
-*Sources: elektricM radv.md (primary), Discord bc250-chat (hammercoral, __nightfox, xseol, _fanoush_, steinbeks, deathstalkerjr, adaptive__manipulator, birdetta, machinezer0, n3oney), llama.cpp GitHub benchmark thread #10879, Ollama issue #15601, ROCm/TheRock SUPPORTED_GPUS.md, Phoronix coverage.*
+*Sources: elektricM radv.md (primary), Discord bc250-chat (hammercoral, __nightfox, xseol, _fanoush_, steinbeks, deathstalkerjr, adaptive__manipulator, birdetta, machinezer0, neoney), llama.cpp GitHub benchmark thread #10879, Ollama issue #15601, ROCm/TheRock SUPPORTED_GPUS.md, Phoronix coverage.*
 
-Last modified: 2026-06-14
+Last modified: 2026-09-03

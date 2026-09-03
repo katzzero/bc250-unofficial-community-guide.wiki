@@ -66,14 +66,22 @@ Source: elektricM cooling.md (Fin Straightening, Benefit: 5-10C temperature impr
 
 ### Method 2: 3D Printed Scooper Tool
 
-- **Print:** BC-250 Scooper (https://www.printables.com/model/1282906) (need confirmation - URL returned transport error)
+- **Print:** BC-250 Scooper (https://www.printables.com/model/1282906) — community design; see the link-audit note in the shroud table below
 - Not in elektricM. Source: community design
+
+### Method 4: Scissor Peeling (Community-Verified Preferred)
+
+Community testing confirms scissors outperform pry tools for fin opening. snodrat: "I think the scissors method is still the cleanest way to go"; .strykur saw videos of scissors doing it "fast/clean"; _digitalize_ planned to try it first (snodrat, .strykur, _digitalize_, baalah, kilrah, Aug 4 2026). Caution from the same thread: always remove the cooler and clean all metal dust after dremeling -- kilrah: "do remove that cooler and clean all the metal dust after dremeling... wouldn't do it with it mounted" (04/08/2026).
+
+- **Tool:** Good scissors (normal office scissors work; "good scissors to just cut the damn fins open" -- selectivelygood_16010, Nov 2025)
+- **Technique:** Take the heatsink off the board, then cut the fins open with scissors from edge to center, working left + right simultaneously (omgyeti, Jun 2026: "someone used scissors and a leverage point to cut fins... tedious but it worked well")
+- **Advantages over Method 1/2:** Cleaner, uniform results, no debris risk, no 3D printing needed
 
 ### Method 3: Cutting (Advanced / Irreversible)
 
 - Dremel or hacksaw for larger openings
 - **WARNING:** Creates metal debris - dangerous near electronics
-- Router method possible but "the router bit will eat your heatsink for lunch" (snodrat, bc250-flex-chat, Jan 2026)
+- Router method possible but "routers do like to chew you up and spit you out, so I chickened out on that approach" (snodrat, 07/12/2025); "routers love to grab your workpiece and chew it up" (snodrat, 04/08/2026)
 - Fin removal is irreversible
 
 Source: elektricM cooling.md (Fin Removal - High Risk Modification)
@@ -92,7 +100,7 @@ Source: elektricM cooling.md (Fin Removal - High Risk Modification)
 | **Noctua NF-F12 iPPC-3000** | 7.63 mmH2O | 750-3000 | 110 CFM | 43.5 dBA | Premium industrial. Highest static pressure. |
 | **Noctua NF-A12x25** | 2.34 mmH2O | Up to 2000 | 60.1 CFM | 22.6 dBA | Quietest premium option. |
 | **Arctic P14 PWM** | 2.40 mmH2O | Up to 1700 | 72.8 CFM | 38 dB(A) | Larger 140mm - covers more heatsink area. |
-| **Wathai 120mm Blower** | 0.81-1.35 mmH2O | Up to 3000 | 25-38 CFM | 25-45 dB(A) | Blower style. Not ideal for main cooling. (need confirmation - not in elektricM) |
+| **Wathai 120mm Blower** | 0.81-1.35 mmH2O | Up to 3000 | 25-38 CFM | 25-45 dB(A) | Blower style. Not ideal for main cooling. (community report — not in elektricM) |
 | **Arctic S12038-8K** | Server fan | Up to 8000 | Very high | Very high | "At 68% speed spanks a P12 Pro" (paul_lionking, May 2026) |
 
 Source notes on fan specs:
@@ -119,17 +127,18 @@ Community members are using standard CPU tower coolers with 3D-printed brackets:
 
 | Cooler | Notes | User |
 |--------|-------|------|
-| **Thermalright Peerless Assassin 120** | Best non-liquid cooler for the money. Requires 3D-printed bracket. Quiet, excellent cooling. Also available as $45 AIO version. | dartzon, pepituwu, May 2026 |
-| **Thermalright AIO** | Aqua Elite 240 V2, V4, V6 all confirmed working. V4 ASIN: B0DHZ5LSNP. V6: `B0F98KYG6X` (Amazon CA). | gennro, sousapro, telefragger, May 2026 |
-| **MSI AIO** | Used by FrenchHardware YouTube builds | Community, May 2026 |
-| **Bykski Custom Waterblock** | Possible future option for extreme AIO/water builds | odinforrest, May 2026 |
+| **Thermalright Peerless Assassin 120** | Best non-liquid cooler for the money. Requires 3D-printed bracket. Quiet, excellent cooling. | dartzon, May 2026 |
+| **Thermalright AIO** | Aqua Elite 240 V2, V4, V6 all confirmed working. V4 ASIN: B0DHZ5LSNP. V6: `B0F98KYG6X` (Amazon CA). | gennro (11/04/2026), telefragger (25/05/2026) |
+| **MSI AIO** | MSI MAG CoreLiquid A15 240mm. nexgen3d designed an LGA 1851 adapter bracket for the BC-250 bolt pattern ("AIO Mount design complete, this will adapt the LGA 1851 to the BC250 bolt pattern, specifically designed for the MSI Mag AIO, but may fit others"). | nexgen3d, Jan 2026 |
+| **JiuShark JF13K (top-blow, dual 120mm)** | CPU tower cooler alternative for well-overclocked boards — Old Lamer video demonstrates it on the BC-250 with 3D-printed mounting parts ([video](https://www.youtube.com/watch?v=hfJSzgiWb40), [Printables mount](https://www.printables.com/model/1574416-amd-bc-250-with-cpu-cooler)) | capt.cat_13, 22/08/2026 |
+| **Bykski Custom Waterblock** | No block exists yet -- "Surprised bykski doesn't have a block for this thing" (manya4090, Dec 2025). | manya4090, Dec 2025 |
 
 dartzon (May 2026) used a Thermalright Peerless Assassin 120 with 3D-printed mounting bracket, coupled with a GPU backplate cooler with fans for VRAM chips. With 36 CU unlocked, Death Stranding 2 ran at ultrawide 1440p@60fps on high settings and temps never exceeded 72C.
 
 ### Budget Options
 
-- **Xbox One fan** (3300 RPM) - creative repurposing (need confirmation - not in elektricM)
-- **Thermalright TL-C12C** - works but much lower static pressure than P12 Pro (need confirmation - not in elektricM)
+- **Xbox 360 delta fan** - creative repurposing; "To my surprise these little fans move significant amount of air!" (frostfire83, 25/11/2025); another user managed fan speed control with an Xbox 360 E fan (10/12/2025)
+- **Thermalright TL-C12C** - works but "an odd choice given its low static pressure rating even compared to a regular Arctic P12" (astrocast, 18/11/2025)
 
 ---
 
@@ -139,8 +148,8 @@ dartzon (May 2026) used a Thermalright Peerless Assassin 120 with 3D-printed mou
 |--------|------|------|
 | **Zip ties** | Simplest, no mods | Can slip; less secure |
 | **Screws (factory holes)** | Most secure | Requires drilling/cutting (elektricM warns NOT to drill heatsink) |
-| **Aluminum HVAC tape** | Seals air leaks, good contact | Hard to remove (need confirmation - not in elektricM) |
-| **CPU cooler brackets** | Repurposed arms | May not fit perfectly (need confirmation - not in elektricM) |
+| **Aluminum HVAC tape** | Seals air leaks, good contact | Hard to remove. Real result: widdlemama "attach my P12 to the heatsink using aluminium foil tape and my temps in Clair Obscur went from 75 to 62" (flex-chat, 09/06/2026) |
+| **CPU cooler brackets** | Repurposed arms | May not fit perfectly (community report — not in elektricM) |
 | **3D printed shroud** | Best airflow, clean look | Requires 3D printer |
 
 Primary methods (zip ties, 3D printed shroud, cardboard/foam shroud) are from elektricM cooling.md (Fan Mounting Options). Screws into heatsink: elektricM warns "Do not drill holes in the heatsink fins to screw fans directly."
@@ -152,7 +161,7 @@ Primary methods (zip ties, 3D printed shroud, cardboard/foam shroud) are from el
 - **Push + pull** (one each side) > push + push
 - **92mm fan on back** helps with backplate VRAM cooling
 
-(need confirmation - push/pull advice not directly in elektricM. 92mm fan advice from elektricM's secondary fan section)
+(community advice — not in elektricM; 92mm fan advice from elektricM's secondary fan section)
 
 ---
 
@@ -162,7 +171,7 @@ Primary methods (zip ties, 3D printed shroud, cardboard/foam shroud) are from el
 |----------|-------------|-----------|-------|
 | **APU Die** | PTM7950 Phase Change Pad | 0.2-0.25 mm | Recommended in elektricM and prerequisites. 4-15C improvement claimed. ASIN `B0F9Y5SCK2`. | [confirmed: @deathstalkerjr, 09/03/2026]
 | **Front (VRAM/VRMs)** | Thermal pads | 1.5 mm | elektricM cooling.md + community consensus (vicomte.me, 12 Jan 2026) |
-| **Back (VRAM)** | Thermal pads | 2.0 mm | 8x GDDR6 chips. elektricM cooling.md + community consensus (vicomte.me, 12 Jan 2026). jayawesome (17 Mar 2026) confirmed having 0.5/1.0/1.5/2.0mm pads on hand and that they are stackable. |
+| **Back (VRAM)** | Thermal pads | 2.0 mm | 8x GDDR6 chips. elektricM cooling.md + community consensus (vicomte.me, 12 Jan 2026). jayawesome (17 Mar 2026) replaced pads with Arctic TP-3 and noted the heatsink has markers for additional pads. |
 
 Source: elektricM cooling.md (Memory Thermal Pad Replacement: "1.5mm on front of board, 2.0mm on back"). Community corroboration: vicomte.me (12 Jan 2026) cited Snarks Domain "BC250 Thermal Putty Job" video with the same thickness recommendation. Note: prerequisites.md recommends "1mm or 1.5mm thickness" for backplate VRAM - discrepancy with cooling.md's 2.0mm back spec; the 2.0mm community consensus aligns with cooling.md.
 
@@ -174,14 +183,14 @@ Source: elektricM cooling.md (Memory Thermal Pad Replacement: "1.5mm on front of
 4. Torque heatsink screws evenly (cross pattern)
 5. **First boot may show 80-90C** - this is normal, it "cooks in" during initial thermal cycles
 
-(need confirmation - application process not in elektricM. First boot behavior from community/Discord.)
+(community-tested process — not in elektricM; first-boot behavior from community/Discord)
 
 ### Alternative: Thermal Putty
 
 - **Fehonda LTP81** or similar
 - Self-squeezes to correct thickness - no measuring needed
 - Apply generously
-- "I stopped using thermal pads for everything. I use thermal putty." - community member (need confirmation - not in elektricM)
+- "I stopped using thermal pads for everything. I use thermal putty." - community member (community report — not in elektricM)
 
 ### Thermal Paste Rankings (if not using PTM7950)
 
@@ -194,6 +203,10 @@ Source: elektricM cooling.md (Memory Thermal Pad Replacement: "1.5mm on front of
 | Thermal Grizzly Duronaut | ~12.5 W/mK | Emphasizes long-term stability per Thermal Grizzly. Our file previously claimed 17.3 W/mK - reseller data shows ~12.5 W/mK. 15C drop claim unverified. |
 
 Source: elektricM cooling.md (Recommended Thermal Paste) lists MX-4, MX-6, Kryonaut, NT-H1, Thermalright TFX. Duronaut and conductivity values are NOT in elektricM - from community/Discord sources.
+
+### Pump-Out Warning
+
+If you hit 90C+ under load but the heatsink feels cold to the touch, you likely have **thermal paste pump-out** — the paste is being pushed out of the contact area by repeated heat cycles. Fix: repaste without over-tightening the heatsink screws (pressing hard squeezes out the paste). "Instead of pushing hard which makes pump out all thermal paste I was just screwing back without pushing. It made a huge difference" (sametklou, 23/08/2026). Also consider PTM7950 phase-change pad which does not pump out.
 
 ---
 
@@ -209,7 +222,7 @@ Source: elektricM cooling.md (Recommended Thermal Paste) lists MX-4, MX-6, Kryon
 
 Source: elektricM cooling.md (Safe Operating Temperatures table)
 
-### Community Gaming Temperature Ranges (need confirmation - not in elektricM)
+### Community Gaming Temperature Ranges (community consensus — not in elektricM)
 
 | Range | Assessment |
 |-------|------------|
@@ -219,7 +232,7 @@ Source: elektricM cooling.md (Safe Operating Temperatures table)
 | 85-90C | Throttling zone |
 | 100-110C | Critical - shutdown imminent |
 
-### Stress Test Temperatures (Furmark) (need confirmation - not in elektricM)
+### Stress Test Temperatures (Furmark) (community report — not in elektricM)
 
 | Temp | Assessment |
 |------|------------|
@@ -230,21 +243,21 @@ Source: elektricM cooling.md (Safe Operating Temperatures table)
 ### Orientation Considerations (May 2026)
 
 Board orientation affects cooling performance:
-- juliuuscaesar reported a **10°C difference** between horizontal and vertical orientation
-- big_trov found only 1-2°C difference on his board, with power-plugs-down orientation slightly cooler
+- "If you can sit it on its side while it's on the bench, it cools better like that" (nexgen3d, 23/12/2025)
+- No quantitative community consensus on orientation differences exists yet
 - Test your specific board and mounting orientation for optimal thermals
 
 ### With Liquid Cooling (240mm AIO)
 
-Confirmed working models: Thermalright Aqua Elite 240 V2, V4, V6; MSI AIO series. Uses standard AM4 clip mounting with 3D-printed bracket (NexGen3D mount). (gennro, sousapro, telefragger, May 2026)
+Confirmed working models: Thermalright Aqua Elite 240 V2, V4, V6; MSI MAG CoreLiquid A15. Mounting uses a standard clip-style bracket with 3D-printed adapters; note many AIOs/coolers are hook-mount AM5 style, while "the LGA mount would work" (skcanss, 12/06/2026). nexgen3d designed an LGA 1851 adapter for the BC-250 bolt pattern, "specifically designed for the MSI Mag AIO, but may fit others" (10/01/2026). (Aqua Elite: gennro, 11/04/2026 -- "you may get a V2 or a V4 ordering that, but either work"; telefragger V6, 25/05/2026)
 
-- Gaming power draw: ~340W (Furmark + CPU stress)
-- GPU stable up to 4.1 GHz CPU / 2300 MHz GPU
-- AM4 clip-style AIOs with printed adapters are the standard approach
+- Wall power draw under heavy stress (FurMark / LLM): "up to 370w" (filippor, 16/12/2025); "peak draw... only seen it that high on stress tests like furmark" (astrocast, 14/11/2025); skcanss: "when i see 340w from the wall its slightly worrisome" (15/06/2026)
+- Stable OC targets: "overclocked to 4ghz + 2300mhz GPU... I'm pretty sure that's as far the hardware can go in a stable manner" (jpvgaster, 14/01/2026); gennro runs "3.85ghz cpu and 2.4ghz gpu" (11/04/2026); 4100MHz @ 1287mV passing stress tests (1_gec, 10/01/2026)
+- Mounting: AMD spring clip mounts + 3D-printed adapters are the standard approach; some AIOs with built-in VRM fans are not compatible with spring clip mounts (james_28091_70948, 19/12/2025)
 
 ### Multi-Fan Control (J4003 Header)
 
-The NCT6686D chip supports **4 additional fan control circuits** via the J4003 header on the board. These can be controlled by software such as [CoolerControl](https://gitlab.com/coolercontrol/coolercontrol) (essdee4336, May 2026). Reference pinout: [mothenjoyer69/bc250-documentation](https://github.com/mothenjoyer69/bc250-documentation/blob/main/hardware.md#j4003).
+The J4003 header connects to the power distribution board and provides PWM/tach pins for up to **five** fans (F1P/F1T through F5P/F5T), per [mothenjoyer69/bc250-documentation](https://github.com/mothenjoyer69/bc250-documentation/blob/main/hardware.md#j4003). The NCT6686D SuperIO chip "supports control for the main fan and any others that have their PWM/tach signal connected via J4003" and, "assuming that the nct6687d module is loaded, you can control the individual fans with something like CoolerControl" (essdee4336, 26/05/2026). Note: the connector is not a standard 3-4 pin header and is missing the +12V pin, so fans need 12V from elsewhere (danielemorr, 06/02/2026); BIOS fan numbering maps to Linux differently (BIOS 1-5 -> Linux 2,3,4,5,1).
 
 ---
 
@@ -257,7 +270,7 @@ The NCT6686D chip supports **4 additional fan control circuits** via the J4003 h
 5. Optional: 92mm fan on backplate for VRAM cooling
 6. Fan curve: 30% at 40C - 50% at 60C - 75% at 70C - 100% at 80C
 
-(need confirmation - recommended setup not in elektricM as a numbered list)
+(community consensus — not in elektricM as a numbered list)
 
 ---
 
@@ -265,19 +278,20 @@ The NCT6686D chip supports **4 additional fan control circuits** via the J4003 h
 
 | Design | Link | Notes |
 |--------|------|-------|
-| ViRazY Fan Shroud (140mm + 120mm) | https://www.printables.com/model/1339540 | Intake + exhaust combo (need confirmation - URL returned transport error) |
-| Cooling Solution | https://www.printables.com/model/1385007 | Full cooling solution (need confirmation - URL returned transport error) |
-| 140mm Fan Mod (4U12G case) | https://www.printables.com/model/1674470 | For Asrock 4U12G case (need confirmation - URL returned transport error) |
-| BC-250 Scooper (fin tool) | https://www.printables.com/model/1282906 | Essential for fin work (need confirmation - URL returned transport error) |
-| BC-250 Shell Case | https://www.printables.com/model/1228207 | Simple enclosure (need confirmation - URL returned transport error) |
-| Minimal Case + Flex PSU | https://www.printables.com/model/1423572 | Compact Flex ATX build (need confirmation - URL returned transport error) |
-| BC-250 Case (ATX PSU) | https://www.printables.com/model/1553599 | For standard ATX PSUs (need confirmation - URL returned transport error) |
+| ViRazY Fan Shroud (140mm + 120mm) | https://www.printables.com/model/1339540 | Intake + exhaust combo |
+| Cooling Solution | https://www.printables.com/model/1385007 | Full cooling solution |
+| 140mm Fan Mod (4U12G case) | https://www.printables.com/model/1674470 | For Asrock 4U12G case |
+| BC-250 Scooper (fin tool) | https://www.printables.com/model/1282906 | Essential for fin work |
+| BC-250 Shell Case | https://www.printables.com/model/1228207 | Simple enclosure |
+| Minimal Case + Flex PSU | https://www.printables.com/model/1423572 | Compact Flex ATX build |
+| BC250 All In One Frame | https://www.printables.com/model/1774445 | Holds BC-250 + PSU + power button in one open-fan frame — good for push/pull dual-fan setups (sametklou, 23/08/2026) |
+| BC-250 Case (ATX PSU) | https://www.printables.com/model/1553599 | For standard ATX PSUs |
 | BC-250 Sleeve Adapter | https://github.com/onemorecap/bc-250-sleeve-adapter | 120mm fan adapter. Listed in elektricM cooling.md |
 | BC-250 Custom Case | https://github.com/isaacalvex/BC-250-Custom-Case | Alternative enclosure. Listed in elektricM cooling.md |
 
 GitHub URLs verified present in elektricM cooling.md (Popular Designs section).
 
-Other Printables models: not verified - all returned transport errors during audit.
+> **Note on Printables links:** community-cited, but all returned transport errors during the Aug 2026 link audit (only the All In One Frame, added 02/09/2026, is newer). If a link is dead, search the creator's Printables profile or the [Printables BC-250 search](https://www.printables.com/search/models?q=BC-250), and report broken links via issue.
 
 ---
 
@@ -307,3 +321,4 @@ iamdarkyoshi (17 Mar 2026) tested adding thermal pads between the heatsink and P
 **Key takeaway:** Front cooling alone isn't enough. Pay attention to the back.
 
 Sources: elektricM cooling.md (Backplate VRAM Cooling Solutions), iamdarkyoshi (17 Mar 2026)
+**Last verified: 2026-09-03**

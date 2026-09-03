@@ -42,21 +42,48 @@
 
 **Symptoms:** Board powers on for about 1 second, red and blue LEDs blink, then immediately shuts off with a distinctive click from the PSU. No display, no USB power.
 
-**Cause:** PSU detecting a short circuit and triggering over-current protection. Most commonly a faulty PSU. A Metalfish 500W unit was confirmed as the cause in one case -- swapping to a Corsair SF750 resolved it immediately (gredzikk). Metalfish 600W units also confirmed to trigger false short-circuit detection (fuzzy_dux, big_trov, Jun 2026).
+**Cause:** PSU detecting a short circuit and triggering over-current protection. Most commonly a faulty PSU. In one documented case the PSU was confirmed as the root cause: with a Metalfish 500W Flex the board shut off after ~1 second every boot, and swapping to a different known-working PSU fixed it (gredzikk, help-thread "No POST, auto power off after 1 second"). Note the sequence in that thread: the Corsair SF750 also failed to boot it -- the fix was a third, known-good PSU. **Metalfish 600W (BD650M) caveat:** multiple users report the 600W model will not boot the BC-250 when only the PCIe 8-pin is connected -- the protection circuit cuts power (dmsgod., pay2win5858, nexgen3d, Nov-Dec 2025). **Alternative cause:** plastic washers on the wrong side of the mounting screws causing thermal shutdown -- ntimd8r: "Mine did that after a repaste...I put the plastic washers on the wrong side. It was thermally shutting down" (17/04/2026).
 
 **Fix:** Try a different known-working PSU before assuming the board is dead. Also check:
 1. No 12V wires mixed up with GND
 2. Remove any metal debris from cutting heatsink fins (shavings can short pins)
-3. Try a different PCIe port on the PSU
-4. BIOS reflash via CH341 programmer did not help in one confirmed case -- the PSU was the root cause.
+3. Check plastic washers are on the correct side of the mounting screws (thermally shutting down)
+4. Try a different PCIe port on the PSU
+5. BIOS reflash via CH341 programmer did not help in the documented case above -- the PSU was the root cause (gredzikk, 23/04/2026).
 
 ---
 
-## VCN Still Not Working
+## SteamOS 3.9 Bootloop After Upgrade from 3.8
 
-**Status:** Active research underway. Users Angablade and holde have successfully engaged the VCN block via SMU commands and achieved partial decode (one frame before crash). The VCN block is confirmed NOT fused off. Work continues via cyan-skillfish-governor-smu as injection point.
+**Symptoms:** System loops at SteamOS intro video immediately after upgrading from 3.8. Occurs when selecting "main channel" in updates and rebooting. Tested with UGreen 8K DP adapter and direct DP to board — no output. Reproduced on a fresh SteamOS install (generic 3.8 image, then set update channel to MAIN to get wifi adapter working) (uba2615, Aug 3-4 2026).
 
-See [11-community-and-resources](11-community-and-resources.md) for latest status.
+**Status:** No confirmed workaround as of Aug 8 2026. Suggested alternatives include using a fresh Bazzite install or reverting to SteamOS 3.8.x (j0shm1lls: "don't get 3.9 yet, not ready for mainstream, 3.8.24 works great though").
+
+---
+
+## 8-Core Unlock Boot Failure (Stuck at Boot Logo / No POST)
+
+**Symptoms (vadym557, Aug 2 & 8 2026):** After flashing an 8-core BIOS and enabling the unlock, the board gets stuck at the boot logo with a small spinner (SteamOS), or Bazzite won't start and sometimes crashes with a "kernel panic". Disabling the cores in the BIOS boots fine. Multiple attempts with the unlock enabled all fail.
+
+**Cause:** The unlocked cores are defective ("bad cores" — vadym557: "Guess my extra cores are cooked"). The core-unlock BIOS and the EFI/Python methods expose the same silicon; if the two extra cores can't POST, no boot method will fix it.
+
+**Fix:**
+1. Disable the 8-core unlock in BIOS (the toggle BIOSes make this a menu option; otherwise clear CMOS — yrouel86) and verify the board boots at 6 cores
+2. Before flashing any permanent BIOS, **always test the cores first** with the software unlock (`test-cores.sh` or the Python script) — if they fail, do NOT flash the permanent BIOS, or you'll need an external programmer to recover (yrouel86). Run the sweep with the 8 cores visible:
+
+```bash
+git clone https://github.com/GabriWar/bc250-core-cu-unlock
+cd bc250-core-cu-unlock
+sudo ./bc250-8core-unlock.sh apply && sudo reboot   # or use the Python script/EFI shim
+./test-cores.sh      # stress-ng --verify, 20s per physical core
+```
+
+Pass: `failed` = 0 on every core and spread within ~1% of the median. **Fail:** any `failed` > 0 means that core returns wrong results (bad silicon — vadym557: "Guess my extra cores are cooked"); do not flash the permanent BIOS, and re-test at stock clocks if one core sits far below the median.
+3. On Bazzite with an 8-core BIOS, test with the unlock disabled before blaming the OS — a Bazzite-specific panic may actually be a bad-core POST failure
+
+**Related GPU errors (h00man._., Aug 1 2026):** Applying the CPU unlock commands produced AMD GPU errors — the board booted but Wayland glitched or didn't turn on at all (yet htop confirmed all 8c/16t present at 100% in one boot). Suggested isolation (filippor): disable the governor, CPU overclock/undervolt, and the 40 CU enable to test the unlock on its own.
+
+**Related service hang (krystlih, Aug 6 2026):** The `bc250-cpu-service` install can hang while testing overclocks on an unlocked board. If the 8-core unlock is already working (via EFI) and Furmark/gaming are stable, the hang is in the service's OC validation — skip the service or run it with the OC test disabled.
 
 ---
 
@@ -80,11 +107,11 @@ See [11-community-and-resources](11-community-and-resources.md) for latest statu
 
 | Cause | Fix |
 |-------|------|
-| Wrong kernel version | Avoid 6.15.0-6.15.6 and 6.17.8-6.17.10. Use **6.19.x** (recommended for VRR + DP audio), **6.18.18 LTS** (stable fallback), 6.17.11+, or 6.12.x-6.14.x LTS |
+| Wrong kernel version | Check the canonical [Kernel Support Matrix (05)](05-os-installation.md#kernel-support-matrix-canonical--as-of-2026-09-03): avoid 6.15.0–6.15.6 and 6.17.8–6.17.10; CachyOS 7.1.x is current, 6.19.x recommended stable, 6.18 LTS fallback |
 | Bad GPU frequency | Boot with `nomodeset`, install governor, remove nomodeset (source: boot.md) |
 | IOMMU enabled | Disable IOMMU in BIOS (source: boot.md, display.md, stability.md) |
-| Green screen (CPU instability) | Try better PSU, different SSD, proper DP cable -- (need confirmation; green screen only mentioned in ACPI context in stability.md line 271) |
-| Blue artifacts (GPU silicon) | Reduce frequency, may need board replacement -- (need confirmation; artifacts mentioned but not specifically "blue = silicon" in source docs) |
+| Green screen (CPU instability) | Try better PSU, different SSD, proper DP cable -- (community report — cause not confirmed; green screen only documented in the ACPI context in stability.md) |
+| Blue artifacts (GPU silicon) | Reduce frequency, may need board replacement -- (community report — artifacts documented, but the "blue = silicon" link is not confirmed in source docs) |
 
 ---
 
@@ -195,13 +222,13 @@ Also try restoring the default config file: reinstall the governor package or co
 
 **Cause:** Normal UEFI shell prompt during BIOS flash.
 
-**Fix:** Type `Flash.nsh` and press Enter. Note: some keyboard layouts may cause typos (e.g., French keyboards may type `Flqsh.nsh`). -- (need confirmation; not found in any source doc; appears to be from Discord)
+**Fix:** Type `Flash.nsh` and press Enter. Note: some keyboard layouts may cause typos (e.g., French keyboards may type `Flqsh.nsh`). -- (community report — najibc, help-thread; also documented in [02-BIOS](02-bios-and-firmware.md))
 
 ---
 
 ## "amdgpu: Unsupported clock type"
 
-**Status:** Harmless message. -- (need confirmation; not found in source docs; reportedly from Discord)
+**Status:** Harmless message. -- (community report — harmless)
 
 **Impact:** Almost none. Ignore unless accompanied by GPU timeouts or crashes.
 
@@ -211,7 +238,7 @@ Also try restoring the default config file: reinstall the governor package or co
 
 ## "dal_irq_service_dummy_ack"
 
-**Status:** Benign. Does NOT indicate hardware damage. -- (need confirmation; not found in source docs; reportedly from Discord)
+**Status:** Benign. Does NOT indicate hardware damage. -- (community report — benign)
 
 **Fix:** None needed. GPU works normally despite this message.
 
@@ -286,7 +313,7 @@ If zram is not enough for RAM-hungry games, use **zswap + swapfile** -- it dumps
 echo "" | sudo tee /etc/systemd/zram-generator.conf
 
 # Create swapfile (32 GB)
-sudo btrfs subvolume create /var/swap  # (need confirmation: btrfs + SELinux steps not in source performance.md)
+sudo btrfs subvolume create /var/swap  # (community-contributed steps — not in source performance.md)
 sudo semanage fcontext -a -t var_t /var/swap
 sudo restorecon /var/swap
 SIZE=32G
@@ -319,7 +346,7 @@ Should show `enabled:Y`, `compressor:lz4`, `max_pool_percent:25`.
 
 ## KDE Plasma / Qt Crashes
 
-**Cause:** Broken RDSEED instruction on BC-250 hardware (fixed in kernel 6.16+). -- (need confirmation; not found in any source doc; appears to be from Discord)
+**Cause:** Broken RDSEED instruction on BC-250 hardware (fixed in kernel 6.16+). -- (community report; fixed in kernel 6.16+)
 
 **Fixes:**
 - Update to **kernel 6.16+** (recommended: 6.19.x for VRR/DP audio)
@@ -342,7 +369,7 @@ sudo systemctl mask hhd   # Prevents re-enabling on updates
 
 ## Gamescope Artifacts / Visual Glitches
 
-**Symptoms:** Artifacts on GameScope windows and games; not visible in desktop mode. -- (need confirmation; not found in source docs; appears to be from Discord)
+**Symptoms:** Artifacts on GameScope windows and games; not visible in desktop mode. -- (community report)
 
 **Fixes:**
 1. Enable **Force Composition** in Steam GameScope settings (disables direct scan-out)
@@ -374,7 +401,7 @@ The newest version of `bc250-cu-live-manager` (June 2026) supports disabling sto
 
 **Symptoms:** Diagonal blue artifacts in multiple games (Sekiro, Cyberpunk, Satisfactory) at default governor settings. No crashes or overheating.
 
-**Cause:** Poorly binned GPU chip that cannot sustain high clocks without artifacts. sajonsmk tested extensively: at 1000MHz/700mV no artifacts, at 1500MHz/1065mV FurMark ran 1.5h without artifacts at 74C, but higher clocks consistently produced blue diagonal artifacts (sajonsmk, help-thread) (need confirmation -- user not found in exported Discord data).
+**Cause:** Poorly binned GPU chip that cannot sustain high clocks without artifacts. sajonsmk tested extensively: at 1000MHz/700mV no artifacts, at 1500MHz/1065mV FurMark ran 1.5h without artifacts at 74C, but higher clocks consistently produced blue diagonal artifacts (sajonsmk, help-thread) (community report — single user).
 
 **Fix:** This is a hardware limitation -- the chip cannot reliably run above ~1500MHz. Lock the governor to a lower max frequency or accept the artifacts.
 
@@ -390,7 +417,7 @@ The newest version of `bc250-cu-live-manager` (June 2026) supports disabling sto
 | Heatsink fins closed | Open center fins (scooper tool or bending) (source: sensors.md "cut fins") |
 | Fan too slow / not spinning | Check PWM settings, use higher speed curve (source: sensors.md) |
 | Poor case airflow | Open case panels, add exhaust fan |
-| VRAM overheating | Add thermal pads + rear fan -- (need confirmation: BC-250 is an APU; "VRAM backplate" wording may be inaccurate) |
+| VRAM overheating | Add thermal pads + rear fan — see [04 — Cooling Guide](04-cooling-guide.md#vram-cooling---dont-forget-the-back) |
 | Overclocking too aggressive | Lower frequency or increase voltage (source: stability.md) |
 | Heat pipe failure | Replace entire heatsink (bytepond, May 2026) |
 | Heatsink contact pressure | Add 1mm thermal pad spacer (gennro, May 2026) |
@@ -415,6 +442,22 @@ sudo journalctl -u cyan-skillfish-governor-smu --no-pager -n 20
 ```
 
 ---
+
+## smu_oc Can't Install or Uninstall ("service not found" / "no module named bc250_detect")
+
+**Symptoms:** redbeard's script says "already installed", applying a config gives "CPU service failed to start, and bc250-smu-oc.service not found"; BC250 Control Center reports `No module named bc250_detect` even though the file exists in `.local/bin`. Uninstall reports success but changes nothing (jmexp, 16/08/2026, CachyOS with 8-core unlock).
+
+**Fix:** wipe the pipx environment and reinstall from the script — completely deleting `~/.local/share/pipx` allowed reinstalling smu_oc again (aethelbarry, 17/08/2026). ⚠️ This removes other pipx-installed tools too; reinstall anything else you had.
+
+---
+
+## Cyberpunk 2077 Instant Crash — gfxhub Page Fault (TCP client) on Mesa 26.x
+
+**Symptoms:** game flatlines seconds after launch (before fully loading): screen freezes, audio trails off, process dies. dmesg shows repeating `[gfxhub]` page fault from `vkd3d_queue`, always **TCP client (0x8), write fault (RW=1), 0x8003xxxxxxxx range**, ending in `gfx_0.0.0 ring timeout/reset` (alessio_m, 17/08/2026).
+
+**Context:** Nobara, Mesa 26.1.1–26.2.0 (25.3.6 no longer packaged), kernel 7.1.8, no unlocks applied, default governor config. Ruled out one-by-one: IOMMU disable, zswap→zram switch, GE-Proton11-5, static 6GB/6GB VRAM split, GTT/TTM params, `radv_enable_unified_heap_on_apu` (game wouldn't launch at all with it). Other DX12/vkd3d titles stable.
+
+**Suspected cause / first thing to try:** stock governor config may be too **undervolted** for your particular card — hashtagoctothorp hit the same on his board ("the default gpu governor config is too undervolted for your card. (It was for mine)", 17/08/2026). Test with less aggressive UV or stock voltages before deeper debugging. Resolution still open as of Aug 2026.
 
 ## GPU Locked at 1500 MHz
 
@@ -629,4 +672,5 @@ glxinfo | grep "OpenGL renderer"
 - Always clear CMOS after BIOS flash (source: boot.md, display.md, quick-reference.md)
 - Always disable IOMMU in BIOS (source: boot.md, display.md, stability.md, quick-reference.md)
 - Always use passive DP-to-HDMI for audio (source: display.md)
-- Use kernel 6.19.x (recommended — VRR + DP audio), 6.18.18 LTS (stable fallback), 6.17.11+, or 6.12.x-6.14.x LTS (avoid 6.15.0-6.15.6 and 6.17.8-6.17.10) (source: boot.md, display.md, performance.md, quick-reference.md)
+- Follow the canonical [Kernel Support Matrix (05)](05-os-installation.md#kernel-support-matrix-canonical--as-of-2026-09-03): CachyOS 7.1.x current, 6.19.x recommended stable, 6.18 LTS fallback — avoid 6.15.0–6.15.6 and 6.17.8–6.17.10 (source: boot.md, display.md, performance.md, quick-reference.md)
+**Last verified: 2026-09-03**

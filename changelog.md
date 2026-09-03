@@ -4,6 +4,330 @@ This file documents every correction or update discovered by cross-referencing V
 
 ---
 
+## September 3, 2026 — Editorial restructure (reader-experience pass): canonical kernel matrix, unlock decision table, dedup, catalog merges (00, 02, 04, 05, 07, 10, 11, README)
+
+Full-guide editorial audit (tutorial/catalog/reader-experience review) plus first compliance pass against the new `DOC_STANDARDS.md` (project root, maintainer-local — not committed). **No new Discord claims were added**; every citation below already existed in the files. Content was moved or merged, never deleted.
+
+### 1. Canonical kernel recommendation (05, 00, 10, README)
+- 05 now opens with a **Kernel Support Matrix (canonical — as of 2026-09-03)** consolidating what was previously prose in the 05 header: CachyOS 7.1.x current, 7.2/7.3-rc1 upcoming (essdee4338 16/08/2026; _mastag 25–26/08/2026), 6.19.x recommended stable, 6.18 LTS fallback, 6.15.0–6.15.6 / 6.17.8–6.17.10 broken. All prior citations preserved.
+- 00, 10 (black-screen table + Important Reminders) and README warning #4 now link to the matrix instead of restating divergent version lists (previously README said "7.1.x or 6.18 LTS" while 00/10 said "6.19.x recommended").
+
+### 2. Bazzite warning deduplicated (05)
+- The kernel-6.17.7 warning appeared 4x inside 05; now: one banner in the Bazzite section + the comparison-table row. The "Community consensus (July 2026)" bullet list was condensed to one paragraph — all quotes kept ("definitely better in terms of stability and features", "5 days no crashes" evo9899).
+
+### 3. Doc 02 — CPU core unlock restructured
+- New **decision table** at the top of the section (6 methods × persistence/risk/best-for), gabriwar SMU mailbox tool marked recommended; test-cores-first warning consolidated.
+- **Field reports (Aug 2026)** (glide_2026, crazy_t0176, seb061492, dmoraza, fforduck, xseol, midlifediy/keroppl_wizard, j0shm1lls/vadym557, skcanss, buzzynoob, alexxxor_), the **Background** (duggasco/mrfrakes bootrom) and **jwagnervaz BIOS Rev Eng** blocks moved from the procedure into a new "Core Unlock — Field Reports & History" subsection under Research & Active Projects (same pattern as the VCN section). VCN unlock discussion (thelamer/yrouel86, Jul 30 2026) moved with them.
+
+### 4. Catalog hygiene (07)
+- 23 duplicate game rows removed: 17 from "Games Mentioned in Community (Limited Data)" and 6 from "Newly Tested Games (Late May 2026)" — all data first merged into the main per-game entries (Borderlands 3 OC uplift, Crimson Desert 38–40 CU note from pijuli./vfxmz, FH6 memory-warning notes from antmagl/jeffr7814/capt.cat_13, Marvel Rivals Season 8 mod from graytl, RE9 frame-gen crash caveat, AC IV TAA-native FPS, TLOU FSR clock cap, HL:Alyx Monado/kilrah notes, etc.).
+- Superposition 40 CU leaderboard re-sorted by score (codyrainy/cralant ~5400 now correctly above pm_me_kitsunemimi 5320).
+- Fixed 6 malformed table rows where confirmations sat in a phantom extra column (07:15 FSR row; Half-Life: Alyx, FF7 Remake, Horizon ZD, Warframe, Death Stranding in the single-player table).
+
+### 5. Repo catalog regrouped (11)
+- 91 repo rows → **89 unique** grouped into 12 category tables (Core Docs, BIOS/Firmware, Unlocks, SMU/ACPI Research, Governor/Monitoring, OS Toolkits, Power/Remote, Display/Audio/Peripherals, Graphics Fixes, AI Inference, Cases, Windows Experiments). Duplicates removed: `bc250-collective/amd_smu_reverse_engineering` (was rows 26+57, attributions merged) and `tmghd272/bc250-batocera-tools` (was rows 70+94).
+- Fixed copy-paste artifact "— upstream for Debian builds" on the peterdk31 WS2812B row; 26 stray "| [confirmed: …]" phantom-column cells merged into their Notes cells (Primary Documentation, Timeline, Price History tables); Discord channel list flattened; "(98 commits, 85 stars -- need confirmation)" → "commit/star counts not re-verified — community report" (row + footer).
+
+### 6. Confidence vocabulary applied (04, 10)
+- All "(need confirmation …)" audit markers converted to the DOC_STANDARDS §6 vocabulary: 8 Printables links in 04 now covered by ONE table footnote ("community-cited; transport errors during Aug 2026 audit") instead of 8 inline markers; 10 markers in 10 rewritten (e.g. the Flash.nsh French-keyboard note now cites najibc/help-thread, which was already documented in 02); the stale "VRAM backplate wording may be inaccurate" caveat in 10 replaced by a cross-reference to the VRAM cooling section of 04.
+
+### 7. Footers
+- `Last verified: 2026-09-03` added to 00, 02, 04, 05, 07, 10, 11, README (DOC_STANDARDS §7).
+
+### 8. Governance
+- `DOC_STANDARDS.md` created at the project root (binding for all `Revised/` edits): canonical-source map, as-of dating, procedure/research separation, catalog rules, confidence vocabulary, emoji policy (✅/⚠️/❌ table columns only), pre-commit checklist. `AGENTS.md` updated to reference it.
+- Follow-up: removed the maintainer-local `DOC_STANDARDS.md` references from reader text in 02, 05, 07 and 11 (public readers cannot access the file).
+
+---
+
+## September 3, 2026 — Aug 24 - Sep 3 export cycle: VCN exploit, BIOS v3, CachyOS 7.3, FSR4 RT, new repos (02, 04, 05, 06, 07, 08, 10, 11, 12, README)
+
+Full-scan update against fresh exports (Aug 24 - Sep 3): bc250-chat (21k lines), VCN thread (380 lines), BIOS modding (1.1k lines), CachyOS kernel+Mesa (2.8k lines), FSR4/XeSS (965 lines), bc250-beast (48 lines), QuarkStar (135 lines), Superposition (132 lines), help-threads. All claims cited to export messages.
+
+### 1. VCN research (02, 10, 11)
+- Section moved from doc 10 (troubleshooting) to doc 02 (Research & Active Projects) — VCN is active research, not a troubleshooting issue.
+- daveconde/bc250-vcn-enable repo: full VCN2 register map + PSP t28 decode — fw_type 13 = VCN0, fw_type 58 = VCN1. SMN 0x0900c004 = UVD cold reset register; PSP rejects fw_type-13 load with ITEM_NOT_FOUND, so cold reset never fires (rukkusireland, daveconde, 24/08/2026, VCN thread)
+- VCN1 is a dead end — no 2nd IP discovery entry for HWID 12, type 58 likely leftover from another chipset (rukkusireland, 29-30/08/2026, VCN thread)
+- CVE-2023-31316 exploit: PSP save/restore path allows protected-memory write before HMAC validation, but `saved_len` uninitialized = restore faults before activation. P5 BIOS accepted PSP reload files but clamp persists (mergeconflicted, 01-02/09/2026, VCN thread)
+
+### 2. BIOS / unlock (02)
+- Forbidden-Darkness V3 DXE BIOS released (23/08): RescueMei/BC250-DXEv3-BIOSMOD — ACPI patching, SMU Unlock, Core Unlock, manual core selection. Companion patch: RescueMei/BC250-DXEv3-SMU-Patch fixes 8-core count reporting [6]->[8] (RescueMei, 23/08/2026, BIOS modding thread)
+- Doc 02 restructured: new "Research & Active Projects" section consolidating VCN hardware decode, GPU unlock research (3 phases), CPU unlock research (3 phases)
+
+### 3. Benchmarks (07)
+- FSR4 vs XeSS vs FSR2/3 RT comparison: native 56 FPS, FSR2/3 Quality 75 FPS, FSR4 73 FPS, XeSS Balanced 78 FPS. XeSS outperforms in RT but worse image quality. FG from 30→60 = 30 FPS latency (dmoraza, community, Aug 2026, FSR4/XeSS thread)
+- UNIGINE Superposition 40CU: 5000+ score (.captainwasabi, Aug 2026, benchmarks). Previous 40CU unlock did not persist after update due to 8-core unlock issue.
+
+### 4. OS / kernel (05)
+- Linux 7.3 rc1 expected ~30 Aug. CachyOS 7.3 rc1 in ~1-2 weeks with async compute shaders + extended GPU freq patches (_mastag, 25-26/08/2026, CachyOS thread)
+- Linux 7.4 outlook: amdgpu VRR + ALLM with HDMI 2.1 FRL (_mastag, 25/08/2026)
+- Bazzite 44: Sunshine+Moonlight remote play shows black screen (workaround: v0.28.0-alpha.27) (bc250-chat, 02/09/2026)
+
+### 5. Governor / power (06)
+- 500 MHz idle crash warning: GPU dropping to 500 MHz at idle can hard-lock the system. Min freq >= 1000 MHz recommended; sweet spot ~4 GHz CPU (big_trov, 19/08/2026, bc250-chat)
+
+### 6. Cooling (04)
+- Pump-out warning: repaste with caution — over-tightened screws cause thermal paste ejection (sametklou, 23/08/2026, bc250-chat)
+- Printables "BC250 All In One Frame" by Earstorm added to 3D accessories table (Earstorm, 02/09/2026, bc250-chat)
+
+### 7. Display / audio (08)
+- UGREEN 8K DP to HDMI 2.1 adapter confirmed working (kubevirt, 19/08/2026, bc250-chat)
+- Sunshine+Moonlight black screen on SteamOS/Bazzite — known issue, workaround available (bc250-chat, 02/09/2026)
+
+### 8. AI inference (12)
+- QuarkStar: Qwen3.8-27b support (Ninnix) — 20+ t/s Unsloth Q8/IQ3_S, 100k context, disk KV (project-forums, Sep 2026)
+- audio.cpp minimax3: music inference at Q8 via Vulkan, 14.5 GB VRAM peak for ~4 min songs (0xShug0, bc250-chat, Aug 2026)
+- New llama.cpp forks: TechMakesArt/llama.cpp-bc250, LaurentZuijdwijk/llama.cpp (adaptive speculative decoding)
+
+### 9. Resources (11)
+- New repos: daveconde/bc250-vcn-enable, chelmooz/AMD-BC-250-at-his-Best (unified orchestrator), TechMakesArt/llama.cpp-bc250, Redemp/Interlaced-Linux-amdgpu-Driver, LaurentZuijdwijk/llama.cpp
+
+---
+
+## August 24, 2026 — Aug 14-24 export cycle: kernel landscape, VCN progress, FSR4 optimization, new repos (02, 03, 05, 06, 07, 08, 10, 11, README)
+
+Full-scan update against fresh exports (Aug 14-24): bc250-chat (21.8k lines), VCN thread, help-thread cluster, benchmarks (15 threads), bc250-resources, project-forums. All claims cited to export messages.
+
+### 1. Kernel / OS landscape (05, README)
+- CachyOS standard kernel now **7.1.x-based** (7.1.8-1 in field reports); **kernel 7.2 expected within days** carrying the latest DP audio patch that "also fixes some display issues" (@essdee4338, 16/08/2026, bc250-chat). 6.18 LTS branch remains (6.18.42-1-cachyos-lts).
+- Blank screens after kernel updates on both 7.x and 6.18 for some users; rollback advice via boot menu (@bencraft3204, @rocksalt_, 16/08/2026, bc250-chat)
+- Bazzite deck 44 early reports fine (@ntimd8r, @dbkretro, 22/08/2026, help-thread)
+
+### 2. VCN status (10, 11)
+- bjaan mapped CH3 SMU handler table: unused message `0xA4` slot + dormant PMFW handler `0x1c1a0` → `0x309b4` platform/power transition; registering alone hangs boot (14/08/2026, VCN thread)
+- Direct navi10_vcn.bin load bypasses PSP auth and reaches `vcn hw_init`, still hangs at decoder ring exercise (bjaan, 15/08/2026, VCN thread)
+- rw_r_r_0644 published [bc250-smu-unlock](https://github.com/rw-r-r-0644/bc250-smu-unlock) (arbitrary SMU r/w + code exec, RPC from Python); thelamer shipped unlock + power-on helpers in lab-image v0.3.0 (18-19/08/2026, VCN thread)
+- Status: "Firmware loading has been solved AFAIK... powering it seems to have been solved but there's another gate to solve" (@yrouel86, 24/08/2026, VCN thread)
+
+### 3. Benchmarks (07)
+- Cyberpunk: optimized FSR4 RADV ~82–85 FPS vs ~70–75 "Golden" build, high-FPS test scene (rescuemei, 14/08/2026, bc250-chat); repo dmorazasanchez/bc250-fsr4 already listed
+- Hogwarts Legacy 4K 60 FPS playable (@cubehacker8107, 19/08/2026, bc250-chat — settings not shared)
+- Expedition 33: 35 → 60 FPS with 40 CU (@josuee34, 14/08/2026, bc250-chat)
+- RE series incl. Requiem: "60fps no probs" (@dbkretro, 18/08/2026, bc250-chat)
+- Oblivion Remastered: 25–30 FPS forest no FG; cities/dungeons fine; FG helps but forest stutters remain (@zerosumpr, 23/08/2026, benchmarks)
+- Crimson Desert: Ultra 4K FG ~60 solid open world (@dmoraza, 14/08/2026); v1.18.00 broke launch on Proton 11, works with proton-cachy/experimental (.crotch, 19/08/2026); VRAM split guidance 3–4 GB fixed (@cubehacker8107/@h00man._./@_mastag, 16/08/2026)
+- Emulation: Eden TOTK ~35 FPS @ 4K Kakariko w/ NX Optimizer, 36 CU + 8 core (@mitchthepreacher, 18/08/2026); BotW Cemu ~50 FPS open-field combat with 8 cores stock (@loris_kujo, 18/08/2026); switch emu is CPU-bound (@jackjt8, 19/08/2026)
+- NMS: missing specular highlights vs NVIDIA even with GTAO off (@cubehacker8107, 16/08/2026, bc250-chat)
+- FurMark score 8000+ on 38 CU @ 2100 MHz / 920 mV (@shibly_91236, 17/08/2026, bc250-chat — score metric, not FPS)
+
+### 4. BIOS / cores (02)
+- Non-standard mask **0xB7** observed in the wild: script warning "high probability of defective cores"; `-f` override boots but glitches/crashes → factory masks likely map out defective cores (@nobulletsfound, @caredil_bg, @dizzey0709, 17/08/2026, help-thread). Custom per-core masks in progress, not available yet
+- Bad-core workaround without reflash: `isolcpus=6,7` + boot script offlining core 3's threads (@h00man._., 16/08/2026, help-thread)
+- Unified ACPI fix repo [e-tho/bc250-acpi-fix](https://github.com/e-tho/bc250-acpi-fix): C1/C2 idle states, 8 P-state steps 800 MHz–3.2 GHz, stubs undefined methods, replaces broken idle table; works 6c/8c every BIOS (@e_tho, 15/08/2026, bc250-resources). C1 does real work, no measurable saving from C2 (16/08/2026)
+- ⚠️ Rejected claim: "official signed 20GB BIOS" — context check shows it refers to Chinese-modded RTX 3080 cards for AI (cancelled NVIDIA 3080 20GB variant), NOT the BC-250 (@rescuemei, 21/08/2026, bc250-chat)
+
+### 5. Governor (06)
+- v0.4.12 tagged release includes fix-freq ("add fix-freq option for 8 core reporting problem be9537f") — release notes referenced by jmexp, 16/08/2026, help-thread
+- SMU read-concurrency crash theory: governor "hogs smu", races on GPU ops (@gabriwar, @higorevop, 17/08/2026, bc250-resources kernel+Mesa thread); higorevop: FilippoR's kernel patch makes governor read from kernel — 12h OCCT sessions "much more stable"
+- _mastag's kernel patches fix telemetry at source → fix-freq/fix-metrics redundant bind mounts there; README rewritten to "test sched_policy yourself" after mixed results (+2–3% policy 2 Cyberpunk @felingreenleaf; policy 0 better FF7 Rebirth @dmoraza; no difference Doom TDA @hojnikb) (14/08/2026)
+- Regression watch: AUR governor latest — Kernel metrics mode min freq 1000 MHz vs 300 MHz SMU mode (@fforduck, 14/08/2026)
+
+### 6. Power (03)
+- Magnet test confirms Thermaltake TR2 S 550 PCIe cable likely steel wire; ran "slightly hot" under benchmark (@shibly_91236, 17/08/2026, bc250-chat)
+- PSU sag diagnosis case: VRM telemetry showed 11.6 V under ~200 W — OC limits blamed on silicon were PSU sag (@alexxxor_, 23/08/2026, project-forums VRM Telemetry)
+
+### 7. Display/audio (08)
+- DP audio spread-spectrum disable landed in 7.1 stable (@big_trov, 20/08/2026, project-forums); Dolby Digital 5.1 via HDMI/eARC on SteamOS via rpf16rj toolkit v1.3.0 option 13 — udev + WirePlumber AC-3 activation, tested SteamOS v3.18.25 (17/08/2026, bc250-resources)
+
+### 8. Troubleshooting (10)
+- New entry: Cyberpunk instant crash — gfxhub page fault TCP client (0x8) write faults, Mesa 26.x Nobara/kernel 7.1.8; suspected undervolted stock governor config (@alessio_m, @hashtagoctothorp, 17-18/08/2026, help-thread)
+- New entry: smu_oc install/uninstall broken ("service not found"/"no module named bc250_detect") — wipe `~/.local/share/pipx` and reinstall (@jmexp, @aethelbarry, 16-17/08/2026, help-thread)
+
+### 9. Resources (11, README)
+- New repos: e-tho/bc250-acpi-fix, lonewolf0622/BC250-Native-Mesh-Shaders (V1 works for mesh-only games; V2 complete but unshipped pending task shader — posted by @lonewolf05849, 19/08/2026), rw-r-r-0644/bc250-smu-unlock, thelamer/bc250-lab-image v0.3.0, 1mathp/ESP32C3-ATX-Blynk (remote power-on via Blynk app, @math.p, 22/08/2026)
+- Doc 04: JiuShark JF13K top-blow dual 120mm CPU cooler added to adapter table — Old Lamer video + Printables mount (@capt.cat_13, 22/08/2026, project-forums)
+- Forbidden-Darkness UEFI script v0.5.0 release noted w/ stability prerequisite; rpf16rj toolkit v1.3.0 AC-3 feature
+- MastaG/linux-cachyos-bc250 description corrected (telemetry fixed in-kernel; sched_policy mixed results)
+- Price history row added: Aug 2026 $150-200 AliExpress ($166.54 US listing, AUD$211 AU ≈ $150; users seeing $188–196 with $166 flash listings) (@chu 14/08, @j0shm1lls 16/08, @alexxxor_ 16/08, @cubehacker8107 17/08, @dderps 17/08, bc250-chat)
+- README What's New updated (VCN progress, FSR4 build, kernel 7.1.x, e-tho ACPI, mesh shaders, Dolby 5.1, v0.4.12); Important Warnings #4 kernel guidance updated
+
+---
+
+## August 15, 2026 — Doc 00 rework: merged Performance Unlocks section + copy fixes (00)
+
+Design/writer pass on 00-from-zero-to-gaming.md — no factual changes beyond the unlock methods already cited in 02-bios-and-firmware.md.
+
+### 1. Section 14 merged into "Performance Unlocks (Optional)"
+- Renamed from "40 CU Unlock (Optional)" — now covers both unlocks under one roof, mirroring README's Performance Unlocks structure
+- Added **8 CPU Core Unlock** subsection (previously absent from doc 00): 6-of-8 cores, pointer to full method comparison in 02, recommended method gabriwar/bc250-core-cu-unlock with quick-start commands (status/apply/test-cores.sh/install)
+- Verification block extended: `nproc` = 8, `lscpu` = 8c/16t
+- Required Adjustments now include: 8-core ACPI fix (CPUs 12-15 C-states, mendesrr/gabriwar `bc250-acpi-fix.sh install`), 8-core metrics fix (`fix-freq = true`, no kernel patch — filippor), re-tune overclocks note (load-line droop/thermals), and test-cores-before-BIOS-flash warning (yrouel86, Jul 2026)
+
+### 2. Copy fixes (docs style: English only, no emojis)
+- Removed ⚠ emojis (Bazzite table row, "Important:" callout)
+- Translated leftover Portuguese comments: `# Mude:`/`# Para:` → `# Change:`/`# To:`; `# Temperaturas` → `# Temperatures`
+- "80+ community-tested games" → "60+" to match README (07-game-benchmarks.md section count)
+- "Next Steps" checklist updated: "Run CU + core health tests — if unlocking 40 CU or 8 cores"
+- `*Last updated:* June 2026 → August 2026` (body cited July 2026 content)
+
+---
+
+## August 15, 2026 — README restructure & copy edits (README)
+
+Design/writer pass on README.md — no factual content removed, price history documented with community citations.
+
+### 1. README.md — hero + structure
+- Hero board price corrected to current range: `$50-150` → `$100-175`; total build `~$150-250` → `~$150-275`
+- Added **Board price history** with citations: Dec 2025 ~$62–125 (gadgetgeek., 29/11–19/12/2025) → Dec 2025 ~$175 (gennro, 28/12/2025) → Jan 2026 settled $150–200 (iambryan_x1, 24/01/2026; prediction $200–250 new/$150 used — vicomte.me, 10/01/2026) → Apr 2026 <$150 (essdee4336, 23/04/2026) → Aug 2026 ~$100–125 (strykur, 03/08/2026)
+- Hero "Linux only" claim verified + tightened: no Windows GPU drivers exist; only experimental WIP projects (doc 11 links Keshas-dev, ZEROAESQUERDA, gottmoz) — sourced from Win 11 Drivers thread (project-forums, May-Jun 2026)
+- Moved "Maintained by katzzero" from hero into "How This Guide Is Maintained" section
+- Split the mixed hero sentence into separate logical blocks (hook / Linux-only / nav links)
+- Fixed `## ⚠️ Important Warnings` → `## Important Warnings`; removed ⚠️/✅ emojis (docs style: no emojis)
+- New "Is This Guide for You?" section (Yes, if / No, if)
+- "Join the Community" reduced to Discord entry point + pointer to doc 11 (removed unverifiable "3,500+ members"; elektricM Docs + bc250-collective already covered in 11)
+- Fixed typo `**6 CU, 24 CU stock**` → `**6 cores, 24 CU stock**`
+- "Total build cost adds $0 for the unlock itself" → "The unlock itself costs nothing"
+- VCN warning now links to troubleshooting `#vcn-still-not-working`
+- "What's New" converted from run-on month paragraphs to bulleted lists
+- Heading `00 --` → `00 —` (em-dash consistency)
+
+---
+
+## August 15, 2026 — VCN Research + 8-Core Process + Benchmark/Resource Updates (01/02/06/07/10/11/12/README)
+
+Sourced from the new 09–15/08/2026 Discord export (bc250-chat, benchmarks, bc250-resources, project-forums).
+
+### 1. 10-troubleshooting.md — VCN section rewritten
+- Removed the false "blocked by Sony" attribution — holde (Aug 14 2026): firmware is signed **by AMD, not Sony**
+- Documented the root cause (thelamer, Aug 14 2026): VCN 2.0.3 is present and **not harvested**; Cyan Skillfish has **no `dpm_set_vcn_enable` callback**, SMU returns success when it's missing, and `vcn_v2_0_start()` touches the physically power-gated block → hard lock
+- Added the two-part working theory (Job 1: recover the power-on mechanism; Job 2: re-enable the 2.0.3 driver path)
+- Added progress: paul_lionking got amdgpu to register VCN 2.0.3 + load Navi 2.0 firmware; extracted the BC-250 SMU/MP1 PMFW from the BIOS (Xtensa v88.6.0) and found raw command `0x2A` is NULL in the dispatcher; bjaan identified `PPSMC_MSG_PowerUpVcn 0x9` / `PowerDownVcn 0x8` as unimplemented on 11.8
+- Added rw_r_r_0644's SMU arbitrary-code-execution breakthrough (Aug 15 2026): "We have fully arb code execution on the SMU at runtime via a bug in one of the message handlers" — Cyan Skillfish only (PS5/coreboot have the bound check); can set arbitrary clocks/voltages and write core masks — a possible VCN power-up path
+
+### 2. 01-hardware-specs.md + README.md — VCN status corrected
+- Updated all three VCN mentions: VCN 2.0.3 present in IP discovery, NOT fused off, physically power-gated; research link to 10-troubleshooting; removed "blocked by Sony" from README
+
+### 3. 02-bios-and-firmware.md — new "8 Cores ≠ 6 Cores: The Full Process" section
+- Documented the community consensus process (Aug 2026): 1) test cores first with rw-r-r-0644's script before flashing the BIOS mod ("TEST YOUR CORES WITH @rw-r-r-0644'S SCRIPT BEFORE FLASHING THE BIOS TO ENABLE THEM" — rescuemei, Aug 13 2026); 2) apply the ACPI fix and accept a small FPS cost (dbkretro: RE4 solid 60 → 52–55 FPS, Aug 10 2026; "a few of us have found it can hit the frame rate", Aug 13 2026); 3) re-tune the CPU OC (seb061492: 6-core-stable 4 GHz crashes at 8 cores even at 3.5 GHz; typical 8-core configs 3.5–3.85 GHz vs 4.0–4.1 GHz at 6); 4) expect +10–12°C and higher power draw (felingreenleaf, Aug 12 2026); 5) re-enable GPU metrics via `fix-freq`; 6) defective-core contingency (fforduck partial masks)
+- Added credits: rescuemei (test-before-flash), felingreenleaf, seb061492, mitchthepreacher, sho.ta
+
+### 4. 06-gpu-governor.md — governor updates
+- Added the GFX DPM feature-mask hypothesis (yrouel86, Aug 13 2026) as an open question
+- Added filippor's power-profile measurements (Aug 10 2026): profile 1/2/3 wall power at 500 MHz GPU = 57/64/80 W; Furmark 2100 MHz = 210/280/350 W with 45/85/148 FPS; shutdown limits
+
+### 5. 07-game-benchmarks.md — benchmarks
+- Superposition leaderboard (40 CU): added **pm_me_kitsunemimi 5320** (36 CU, 8 cores, 2250 MHz GPU / 4 GHz CPU, Bazzite, ~76°C max, Aug 12 2026) and **mitchthepreacher 5150** (Redux case, CachyOS update, "Temps are 75 but its a jet engine", Aug 13 2026); record confirmed "5800 or so" (big_trov, Aug 12 2026)
+- Added the **38 CU = 36 CU** finding: SE0/SE1 must be symmetric, so only 24/28/32/36/40 matter (fforduck, hashtagoctothorp, Aug 12 2026)
+- RDR2: added sho.ta's 8-core 38CU benchmark (Aug 13 2026, 0.5/15.5 memory split, 38CU @ 1900 MHz 900 mV, 8 cores @ 3.85 GHz)
+- New game sections: **Space Marine 2** ("almost double the perf... with 8 cores unlocked" — smcelrea, Aug 10 2026) and **Pragmata** (lovelifetrustfaith, Aug 10 2026)
+
+### 6. 11-community-and-resources.md — resources
+- Added repos: [dmorazasanchez/bc250-fsr4](https://github.com/dmorazasanchez/bc250-fsr4) (FSR 4 on GFX1013 via i24 fallback, 64k→37k instructions, "huge performance improvement" in CP2077, Aug 14 2026), [MastaG/linux-cachyos-bc250](https://github.com/MastaG/linux-cachyos-bc250) (kernel-7.1 + Mesa repo, requires `amdgpu.sched_policy=2`), [rpf16rj/steamos-led-wled](https://github.com/rpf16rj/steamos-led-wled) (LED bar from Game Mode)
+- Timeline: added Aug 2026 milestones (BIOS mod dominance, VCN power-path diagnosis, SMU arb code execution, FSR4)
+
+---
+
+## August 13, 2026 — Direct Core-Test Instructions Added (02/10)
+
+### 1. 02-bios-and-firmware.md
+- Added **Quick start (unlock + verify)** block to Option 4 (bc250-core-cu-unlock): `status`/`apply`/`reboot`/`test-cores.sh`/`test-cores.sh 60`/`install` commands with prerequisites (stress-ng, 8 cores visible) and interpretation criteria (failed > 0 = bad core, far below median = marginal, ±1% spread = normal binning) — sourced from the repo README and `test-cores.sh` header
+
+### 2. 10-troubleshooting.md
+- Expanded the "test cores before flashing" step (bad-core section) with the direct commands: clone → `apply` + reboot → `./test-cores.sh`, plus pass/fail criteria tied to the vadym557 bad-core case
+
+---
+
+## August 13, 2026 — ROCm Verification + Benchmark Table Audit (07/11/12)
+
+### 1. 12-ai-inference.md
+- **"n3oney" corrected to "neoney"** (3 occurrences): verified against exports — the actual Discord username is `neoney` (part 320, 03/04/2026); "n3oney" never existed. Also in changelog ROCm status row
+- **ROCm status claim verified**: "the kernel patch from neoney IS needed" confirmed — gabriwar, 04/08/2026 (after-2026-08-03.txt line 6946); added root-cause detail: `hipFree` requests a TLB invalidation the board never performs; `bc250_flush_by_runlist=1` patch (rebuild runlist on unmap) fixed it — 13/18 dirty runs → 0/18 (p = 3.7e-06)
+
+### 2. 11-community-and-resources.md
+- Added [GabriWar/bc250-rocm-working](https://github.com/GabriWar/bc250-rocm-working) — Stable Diffusion via ROCm/HIP, kernel patches, rocBLAS gfx1013 kernels, runlist TLB flush fix (Aug 2026)
+
+### 1. 12-ai-inference.md
+- **"n3oney" corrected to "neoney"** (3 occurrences): verified against exports — the actual Discord username is `neoney` (part 320, 03/04/2026); "n3oney" never existed. Also in changelog ROCm status row
+- **ROCm status claim verified**: "the kernel patch from neoney IS needed" confirmed — gabriwar, 04/08/2026 (after-2026-08-03.txt line 6946); added root-cause detail: `hipFree` requests a TLB invalidation the board never performs; `bc250_flush_by_runlist=1` patch (rebuild runlist on unmap) fixed it — 13/18 dirty runs → 0/18 (p = 3.7e-06)
+
+### 2. 11-community-and-resources.md
+- Added [GabriWar/bc250-rocm-working](https://github.com/GabriWar/bc250-rocm-working) — Stable Diffusion via ROCm/HIP, kernel patches, rocBLAS gfx1013 kernels, runlist TLB flush fix (Aug 2026)
+
+### 3. 07-game-benchmarks.md
+- **Half-Life: Alyx row corrected**: fabricated "~80 FPS (CachyOS)" removed; replaced with verified evidence — ithinkibrokeit_: "Alyx and Fallout 4 both run well but not at max settings" via VR/Monado (04/04/2026, part 320) + kilrah tested at ~120W TDP cap (10/04/2026, part 327)
+- **Star Wars Battlefront II added** to Limited Data table: 80-85 → 120-130 FPS after SMU governor + kernel patch (juancarlos24691, 11/08/2025, bc250-resources)
+- Cross-checked all 54 benchmark JSON entries against the doc: only Deadlock (weak evidence — no performance report, no benchmark channel) and Battlefront (now added) were missing; MK1 verified directly (felingreenleaf, 06/08/2026)
+
+---
+
+## August 11, 2026 — Cooling Guide Deep Audit (04/10)
+
+### 1. 04-cooling-guide.md
+- **J4003 section rewritten**: replaced unsupported "4 additional fan control circuits" with verified data from [mothenjoyer69/bc250-documentation](hardware.md#j4003) — up to 5 fans (F1P/F1T-F5P/F5T), NCT6686D supports main fan + any connected via J4003, CoolerControl + nct6687d for individual curves (essdee4336, 26/05/2026); +12V missing on header (danielemorr, 06/02/2026); BIOS-to-Linux fan numbering mapping
+- **Orientation section**: removed fabricated juliuuscaesar 10°C and big_trov 1-2°C claims; replaced with nexgen3d: "If you can sit it on its side while it's on the bench, it cools better like that" (23/12/2025)
+- **CPU cooler table**: removed fabricated pepituwu (never discussed coolers) and odinforrest Bykski claim; MSI AIO corrected to nexgen3d MSI MAG CoreLiquid A15 + LGA 1851 adapter (Jan 2026); Bykski corrected to manya4090 "Surprised bykski doesn't have a block for this thing" (Dec 2025); removed "$45 AIO version" for Peerless Assassin
+- **Liquid cooling section**: removed fabricated sousapro attribution; Aqua Elite V2/V4 (gennro, 11/04/2026), V6 (telefragger, 25/05/2026); mounting corrected to clip-style + printed adapters with LGA mount note (skcanss, 12/06/2026); power draw claims corrected (filippor up to 370W, astrocast peak on FurMark, skcanss 340W wall); OC targets corrected (jpvgaster 4GHz+2300MHz, gennro 3.85/2.4, 1_gec 4100MHz@1287mV)
+- **Router quote corrected** (Method 3): snodrat's actual quotes "routers do like to chew you up and spit you out" (07/12/2025) and "routers love to grab your workpiece" (04/08/2026)
+- **Aluminum HVAC tape**: resolved need-confirmation with widdlemama P12 test, 75→62°C in Clair Obscur (flex-chat, 09/06/2026)
+- **Backplate pads (jayawesome)**: removed fabricated "0.5/1.0/1.5/2.0mm pads on hand, stackable"; corrected to Arctic TP-3 replacement + heatsink pad markers (17/03/2026)
+- **Budget fans**: corrected "Xbox One fan" to Xbox 360 delta fan (frostfire83, 25/11/2025); TL-C12C static pressure caveat (astrocast, 18/11/2025)
+- **Scissor peeling**: added kilrah metal-dust caution quote (04/08/2026)
+
+### 2. 10-troubleshooting.md
+- **Power On For 1 Second section rewritten**: removed fabricated "Corsair SF750 resolved it immediately" (the thread shows the SF750 ALSO failed) and fabricated fuzzy_dux/big_trov 600W claim; corrected to gredzikk's actual help-thread sequence (Metalfish 500W → third known-good PSU fixed it); added real Metalfish 600W BD650M protection-circuit reports (dmsgod., pay2win5858, nexgen3d, Nov-Dec 2025); added ntimd8r plastic-washer thermal-shutdown alternative cause (17/04/2026)
+
+---
+
+## August 11, 2026 — New Core Unlock & BIOS Findings Integrated (02/06/10/11)
+
+### 1. 02-bios-and-firmware.md
+- Added **RescueMei/BC250-DXEv2-BIOSMOD** (MeiMeiDXE V2.1, Aug 7 2026): 8-core toggle + ACPI options in BIOS menu, themed boot images, auto cold boot via RTC (standby power required); rescuemei builds/flashes BIOS roms on a BC-250
+- Added ForbiddenDarkness 8-core BIOS row (via UEFI v2.2 menu script) to the recommended-BIOS table; recommended by rescuemei ("they do nicer releases")
+- Added **Option 5: movacx/bc250-control-center** and **Option 6: rpf16rj/bc250-steamos-real-toolkit** (8-core + 40 CU surviving cold boot and SteamOS updates, no BIOS flash — luciud)
+- New field reports: EFI-vs-BIOS no consensus (midlifediy, keroppl_wizard "I'll flash when the final megabios is released"); bad cores j0shm1lls ("cores dont b workin gud") + vadym557 (boot stuck at Steam logo, "cores are cooked"); unlock survives OS reinstall, only BIOS reflash clears it (skcanss); power draw rises with core unlock (buzzynoob); stock P3.00 BIOS hash mismatch (alexxxor_); SMU mailbox bypasses signing (thelamer)
+- Credits extended for all new contributors
+
+### 2. 06-gpu-governor.md
+- fix-freq confirmed by dizzey0709 (Aug 9 2026) — updated governor restores GPU freq reporting "without kernel changes"
+- Added SMU table-3 note (keroppl_wizard, Aug 4-6 2026): reading table 3 is unstable (graphics reset events), mailboxes blocked — userspace fix-freq/metrics or higorprado mapping is the practical path
+
+### 3. 10-troubleshooting.md
+- New section: 8-Core Unlock Boot Failure — stuck at boot logo / Bazzite kernel panic caused by defective unlocked cores (vadym557); test cores before flashing permanent BIOS; related GPU errors after unlock commands with Wayland glitches (h00man._., isolation advice from filippor); service-install OC-test hang (krystlih)
+
+### 4. 11-community-and-resources.md
+- Added repos: RescueMei/BC250-DXEv2-BIOSMOD, movacx/bc250-control-center, rw-r-r-0644/bc250-core-unlock
+- Updated entries: ForbiddenDarkness UEFI script (8-core BIOS support), rpf16rj SteamOS toolkit (persistent 8-core unlock)
+
+---
+
+## August 11, 2026 — Fabricated Claims Removed from 04/10/12, Real Claims Verified
+
+### 1. 04-cooling-guide.md — Scissor Peeling (Method 4) rewritten
+- Removed fabricated "Kai scissors" tool name, made-up citations (chu, mahmudnaqi, _mastag, sofauxboho, hashtagoctothorp), and invented quotes ("breeze", "game changer", "Doesn't even require a 3D printer")
+- Replaced with verified quotes: snodrat "I think the scissors method is still the cleanest way to go" (Aug 4 2026); .strykur saw scissors doing it fast/clean; chriszf "easy to just cut the fins off with tiny scissors" (Nov 18 2025); selectivelygood_16010 "good scissors to just cut the damn fins open" (Nov 25 2025); omgyeti "used scissors and a leverage point to cut fins... tedious but it worked well" (Jun 11 2026)
+- Note: sofauxboho is a real user (May/Jul files, discussed a scooper tool) but never posted about scissors — removed from citation
+
+### 2. 10-troubleshooting.md
+- Removed fabricated "tomioka" user and "wait 1–2 hours" cooldown advice — user does not exist in any export
+- Corrected SteamOS 3.9 section: removed fabricated ISO filename `steamdeck-20251218.1000-3.9.0.img` and "two USB sticks" claim. Real details kept: uba2615 bootloop reproduction (Aug 3-4 2026), fresh install + MAIN channel trigger, UGreen 8K DP adapter, j0shm1lls "don't get 3.9 yet... 3.8.24 works great though" (Aug 8 2026)
+
+### 3. 12-ai-inference.md — ROCm/HIP section corrections
+- Removed fabricated "~17 seconds per image confirmed independently (~6782)" — 6782 is a line number in the export; the number was gabriwar's own report (Aug 2026). Replaced with verified repo data: 14.1/14.2/14.5s warm with VAE on GPU
+- Fixed "allenight" → "geenight" (real user, Jan 30 2026; the file already used geenight correctly at line 176)
+- Removed unverified "PR/issue acceptance"; updated warmup caveat to reflect runlist TLB fix (warmup no longer required per repo README)
+- Verified kept claims: 1.50 it/s (24 steps in 16.0s), 35.3s CPU-VAE pipeline, 17.9s without decode, 8-core +15-20%, 40 CU marginal (all gabriwar, Aug 2026); scallion_9883 HIP kernel (May 2026)
+
+---
+
+## August 11, 2026 — Game Benchmarks Audit: Fabricated Claims Removed, JSON Artifacts Regenerated, Community Mentions Added
+
+### 1. Fabricated claims removed from 07-game-benchmarks.md
+- **Mortal Kombat 1:** removed invented `ttm.pages_limit=3959290 ttm.page_pool_size=3959290` kernel-params claim (copied from the Spider-Man 2 section; felingreenleaf never posted it). Kept verified claim: GPU refuses to fully boost (felingreenleaf, Aug 6 2026)
+- **Resident Evil Village (RE8):** removed fabricated "Solid 60 FPS (dbkretro, Aug 9 2026)" row — no evidence of RE8 in exports
+- **Resident Evil 9:** removed fabricated "tested via EA/launcher access" — verified claim kept: "Solid 60fps on RE4 and RE9" (dbkretro, Aug 9 2026)
+- **Resident Evil 4 (2023 Remake):** removed fabricated "FSR Quality, Hair Strands ON" and "crashes fixed via Mesa updates + higher GPU voltage" — Hair Strands reference was from RE Requiem (d0rkch0c0late), not RE4
+- **Hellblade II:** reworded "requires gfx1013 compute queue patch to run at all" → "60fps on FSR4 Quality requires the gfx1013 compute queue patch"
+- **Restored real note (May 2026):** RE4 Remake crashes even with stable stress tests (nataliezaki, May 21 2026)
+
+### 2. JSON artifacts regenerated with real data
+- Root cause of empty artifacts: scripts relied on `rg` (not installed) and `grep -h` (suppressed filenames) — failed silently
+- `benchmark_game_search_results.json`, `benchmark_game_mentions.json`, `benchmark_game_mentions_enhanced.json` regenerated with pure-Python scan (no `rg` dependency): 54 games with verified counts, perf-context hits, samples, and file lists
+
+### 3. New section: Games Mentioned in Community (Limited Data)
+- Added to 07-game-benchmarks.md: Genshin Impact, Warframe, Borderlands 3, Starfield, GTA V Enhanced, Tomb Raider (2013), Lies of P, RoboCop: Rogue City, Overwatch, Rocket League, Forza Horizon 4, Diablo IV, Resident Evil 9, Resident Evil 7, Mortal Kombat 1, AC4 Black Flag Resynced, Hellblade II, FF7 Remake, The Last of Us Part I, Horizon Forbidden West, Ghost of Tsushima, Stardew Valley, Hollow Knight
+
+---
+
 ## August 10, 2026 — CPU Core Unlock Matures: Linux SMU Tool, Metrics Fix, ACPI, Field Reports
 
 ### 1. CPU Core Unlock (02-bios-and-firmware.md)
@@ -462,7 +786,7 @@ Created `12-ai-inference.md` with cross-verified data from Discord exports and i
 |---------|-------------------|
 | llama.cpp Vulkan (quick start) | Pre-built vulkan zips, `-ngl 999`, `-cram`, `GGML_VK_FORCE_MAX_ALLOCATION_SIZE` |
 | Performance benchmarks | Discord data (hammercoral, __nightfox, xseol) + llama.cpp GitHub benchmark thread #10879 |
-| ROCm status | Confirmed gfx1013 not in ROCm matrix; partial work (hammercoral, n3oney) |
+| ROCm status | Confirmed gfx1013 not in ROCm matrix; partial work (hammercoral, neoney) |
 | Model compatibility | Fits Qwen-9B, Gemma-12B, MoE-30B; needs 5+ boards for 70B |
 | Ollama limitations | ~56% slower due to vendored llama.cpp b7437 (Ollama issue #15601) |
 | Multi-board RPC | Only PP, not TP; 1GbE bottleneck (xseol data) |
