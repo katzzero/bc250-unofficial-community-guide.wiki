@@ -37,6 +37,7 @@ Grouped by purpose (one entry per repo). Alphabetical within each group.
 | [RescueMei/BC250-DXEv2-BIOSMOD](https://github.com/RescueMei/BC250-DXEv2-BIOSMOD) | MeiMeiDXE V2.1 BIOS mod — 8-core unlock toggle + ACPI options in BIOS menu, themed boot images, auto cold boot via RTC (compatible boards with standby power) (Aug 2026) |
 | [Forbidden-Darkness/AMD-BC-250-UEFI-v2.2-Firmware-Menu-Script](https://github.com/Forbidden-Darkness/AMD-BC-250-UEFI-v2.2-Firmware-Menu-Script) | Interactive UEFI flashing script — automated BIOS backup + modded P3.00 (incl. 8-core unlock BIOS) flash with themed menus. **Release v0.5.0** (Aug 2026) — prerequisite: "Deploy only on AMD BC-250 platforms verified 100% stable with all 8 CPU silicon cores active under legacy validation methods" |
 | [TuxThePenguin0/bc250-bios](https://gitlab.com/TuxThePenguin0/bc250-bios) | Modded BIOS files [confirmed: @dznuts, 13/01/2026] |
+| [Dream-Cypher/bc250-memory-timing-boot-fix](https://github.com/Dream-Cypher/bc250-memory-timing-boot-fix) | Boot-time memory timing fix — lowers GDDR6 1750→1650 MHz via CMOS to fix intermittent no-POST on aging VRAM; ~5% bandwidth cost, survives BIOS flash but not CMOS clear (Sep 2026) [confirmed: @brain_cylinder, 13/09/2026] |
 | [tmghd272/bc250-custom-bios-logo](https://github.com/tmghd272/bc250-custom-bios-logo) | BC250 BIOS boot logo theme — AMI OEM "ChangeLogo.exe" for DIY mods |
 | [tmghd272/bc250-custom-overlays](https://github.com/tmghd272/bc250-custom-overlays) | Custom overlays/logos (Turzx, MangoHud presets, BIOS) |
 
@@ -83,7 +84,8 @@ Grouped by purpose (one entry per repo). Alphabetical within each group.
 | [katzzero/250mon](https://github.com/katzzero/250mon) | Lightweight hardware monitor for BC-250 — temperature, frequency, power stats |
 | [Magnap/cyan-skillfish-governor](https://github.com/Magnap/cyan-skillfish-governor) | SMU governor Debian/Ubuntu package — upstream for Debian builds |
 | [mix3d/bc250-perf-profile-switcher](https://github.com/mix3d/bc250-perf-profile-switcher) | Decky Loader plugin — GPU clock slider + telemetry overlay in Quick Access Menu |
-| [onlinermm/BC250-Telemetry](https://github.com/onlinermm/BC250-Telemetry) | VRM telemetry daemon + web dashboard — PMBus over I2C (per-rail voltage/current/power/temp), 2-wire hardware mod (Aug 2026) |
+| [onlinermm/BC250-Telemetry](https://github.com/onlinermm/BC250-Telemetry) | VRM telemetry daemon + web dashboard — PMBus over I2C (per-rail voltage/current/power/temp), 2-wire hardware mod (Aug 2026); v0.2.0 adds FAULT/WARN + CoolerControl/MangoHud + v2 dashboard, v0.3 adds per-chip GDDR6 temps (Sep 2026) [confirmed: @punsh1734, 13/09/2026] |
+| [pan-Rijovich/bc250-memory-temperature](https://github.com/pan-Rijovich/bc250-memory-temperature) | GDDR6 per-chip temperature via SMU/UMC MR3 — 8 chips + hotspot/average, P3.00 BIOS only, DQ-bus read (Sep 2026) [confirmed: @pan_rijovich, 12/09/2026] |
 | [Umio-Yasuno/amdgpu_top](https://github.com/Umio-Yasuno/amdgpu_top) | AMD GPU top — live GPU monitoring tool |
 | [ZEROAESQUERDA/PS5GPU-BC250](https://github.com/ZEROAESQUERDA/PS5GPU-BC250) | GUI GPU controller [confirmed: @tom97br, 07/03/2026] |
 
@@ -196,6 +198,28 @@ When searching for help, try these identifiers:
 
 ---
 
+## Repository Activity (as of 2026-09-14 pull)
+
+> Auto-generated snapshot via `git fetch` across `export/repos/` (65 clones) on **2026-09-14**. `core.fileMode false` is set locally for the exFAT `SSD_1TB` volume to avoid spurious mode diffs, and `._` AppleDouble files are cleaned before each pull. No repo had commits with author date `>=2026-09-02` — Sep has been quiet upstream; this pull just fast-forwarded local clones that were behind on Jul–Aug commits. **Snapshot único — substituído a cada pull (drop anterior); histórico completo permanece em `changelog.md`.** Re-generate with `python3 ai/repo_activity.py` (planned) or `for d in export/repos/*/; do git -C "$d" log -1 --format="%h %ad %s" --date=short; done`.
+
+| Repository | Last commit (upstream HEAD) | Pulled 2026-09-14 | Notes |
+|------------|-----------------------------|-------------------|-------|
+| **250mon** | `3072f1d 2026-09-06` | 5 commits `84d8aa9..3072f1d` | `250mon_usage.py` + `install.sh` — auto-elevate SMU |
+| **bc250-steamos** | `3791d5f 2026-08-26` | 5 commits | **`dcn201-dsc-enable` — `drm/amd/display: enable DSC and HDMI 2.1 PCON on DCN201 for 4K@120Hz` (TeleBooth) — matches DSC breakthrough in `08` |
+| **bc250-steamos-real-toolkit** | `43304ea 2026-09-04` | 7 commits `d693c9e..43304ea` | `v1.9.1` — credits DCN/DSC, patch replacement, FSR4 SLR Proton variant |
+| **bc250-40cu-unlock** | `ae7c30c 2026-06-24` | 2 commits | Fedora 44 refactor (no Sep) |
+| **bc250-cu-live-manager** | `a929085 2026-07-30` | 6 commits | cpu unlock logic |
+| **bc250-efi-core-unlock** | `d2c115a 2026-08-01` | 2 commits | remove `mask == 0x77` check |
+| **bc250_memcfg** | `829e8d6 2026-05-22` | 1 commit | `LICENSE` |
+| **cyan-skillfish-governor** | `0c9c8d8 2026-05-26` | 23 commits pending | governor — no Sep |
+| **project-ariel / arieltune** | `7c28374 2026-08-??` | 43 commits pending | liberation suite — no Sep |
+| **colibri** | `f028d26 2026-08-04` | 2225 commits pending | large MoE repo — not BC-250-specific |
+| *53 others* | — | 0 since 2026-09-02 | No Sep commits; local clones now at upstream HEAD after this pull |
+
+BIOS repos: `BC250-DXE-SMU-Core-Unlock` last `f2eb226 2026-07-30`, `bc250-bios` `f00670c 2025-12-25`, `RescueMei/BC250-DXEv3-BIOSMOD` not cloned (tracked via Discord) — last release V3 23/08/2026 remains latest. New Sep repos `Dream-Cypher/bc250-memory-timing-boot-fix` and `pan-Rijovich/bc250-memory-temperature` not yet cloned — listed in `02`/`11` via Discord exports.
+
+---
+
 ## Timeline -- Key Milestones
 
 | Date | Event |
@@ -286,4 +310,4 @@ Found a solution to a problem? Help others by adding it to the documentation.
 
 *This revised documentation was compiled from the original resume files, 9,716 Discord messages (elektricM docs), the elektricM/amd-bc250-docs repository (commit/star counts not re-verified — community report), and verified against current internet sources (March 2026). All errors from the original documents have been corrected.*
 
-**Last verified: 2026-09-03**
+**Last verified: 2026-09-14**
