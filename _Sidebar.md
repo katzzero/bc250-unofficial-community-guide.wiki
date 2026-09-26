@@ -24,5 +24,6 @@
 **Help**
 - [[10-troubleshooting|Troubleshooting]]
 - [[11-community-and-resources|Community & Links]]
+- [[14-reddit|Reddit Community]]
 - [[changelog|Changelog]]
 - [[CONTRIBUTING|Contribute]]
