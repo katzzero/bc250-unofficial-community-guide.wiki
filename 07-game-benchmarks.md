@@ -27,7 +27,7 @@
 | 1080p High + FSR, no RT | 70–90 | elektricM docs |
 | 1080p High + FSR + RT (lighting only) | 50–60 | elektricM docs |
 | 1080p Ultra + FSR3.1 | 100+ | elektricM docs |
-| 1080p CPU-bound areas | <60 even at lowest (attribution pending) | CPU bottleneck in dense areas — "heavily CPU bound, graphic settings do not matter" (hecto_77113, 09/07/2026) |
+| 1080p CPU-bound areas | dips to 50, sometimes 40s in the city center | CPU bottleneck in dense areas — "the game is heavily CPU bound and it is the weak link of bc250" (hecto_77113, 09/07/2026) |
 | Power draw | Up to 235W | Most demanding game in the library (elektricM docs) |
 
 **Benchmark scores:**
@@ -145,12 +145,11 @@
 
 | Settings | FPS | Notes |
 |----------|-----|-------|
-| Medium, 6 GB VRAM | ~60 | GPU/CPU around 65C | (attribution pending) |
 | 1080p native AA, Medium | 55–60 | Textures Medium, rest Low | (see note below) |
 | 1440p FSR3 Quality | ~55–60 | Similar to 1080p native | [confirmed: @nexgen3d, 09/12/2025]
 | Auto VRAM | Crashes after 5–10 min | Must use 6 GB+ static allocation | [confirmed: @bigmedi, 02/05/2026]
 
-*Note: the 6 GB VRAM and 1080p-native rows above lack a recorded source — (attribution pending), queued for the next export sweep.*
+*Note: the 1080p-native row above lacks a recorded source, queued for the next export sweep.*
 
 **Fix:** Add kernel params: `ttm.pages_limit=3959290 ttm.page_pool_size=3959290`
 
@@ -331,7 +330,7 @@ Expected: Technical challenges — anti-cheat may have issues on Linux (elektric
 | Assassin's Creed IV: Black Flag – Resynced | Playable (dmoraza, Aug 5 2026) | 2K FSR Quality + FG, max details no RT; TAA native 1080p: 45–50 FPS city / 60+ sea (g_sh0ck., 15/07/2026). Tested with broken RAM at 1600 MHz. [Steam appid 242050] |
 | Resident Evil 4 (2023 Remake) | ~60 FPS stable — dbkretro, Aug 9 2026 | Bazzite + governor + 8-core/40 CU at 1750 MHz. Previously reported crashes (May 2026) no longer reproducible. [Steam appid 2050650] |
 | Arc Raiders | 60+ | Medium, FSR Quality — 60+ FPS, ~69C (maty99, 26/03/2026 benchmark post) |
-| Ghost of Tsushima | 45–60 at 1080p Low | Crashes without game update v1053.5+ (dryadalis5392, 13/12/2025; no crash on v1053.0718+ — sinh_28065, 12/02/2026); 1.7–1.9 GHz GPU OC (attribution pending). **Nov 2026:** HelixSR 3.3.0 fixed the black screen in 10-bit games including GoT (Scaler 2.3.0, _mastag, 10/11/2026). Playability note: VRAM spikes to the 512 MiB limit with frame drops at High on a stock board; clearing the shader cache + 3 GB VRAM helped one user only temporarily (pizzaiolo_, 15–16/11/2026 — open). Check ProtonDB for AMD GPU fixes. |
+| Ghost of Tsushima | 45–60 at 1080p Low | Crashes without game update v1053.5+ (dryadalis5392, 13/12/2025; no crash on v1053.0718+ — sinh_28065, 12/02/2026); 1.7 GHz GPU OC (@nextlvlhash, 01/12/2025). **Nov 2026:** HelixSR 3.3.0 fixed the black screen in 10-bit games including GoT (Scaler 2.3.0, _mastag, 10/11/2026). Playability note: VRAM spikes to the 512 MiB limit with frame drops at High on a stock board; clearing the shader cache + 3 GB VRAM helped one user only temporarily (pizzaiolo_, 15–16/11/2026 — open). Check ProtonDB for AMD GPU fixes. |
 | Final Fantasy VII Remake | Playable | Rebirth broken: "DX12 is not supported on your system" — game checks for specific GPU compatibility (elektricM docs). 512 MB allocation: "ff7 tend to crash while playing on 512mb" (lonewolf05849, 11/01/2026) [confirmed: @dwtoledo, 12/10/2025] |
 | Horizon: Zero Dawn | Great at 1080p High | No upscaling needed [confirmed: @nexgen3d, 09/12/2025] |
 | Horizon: Forbidden West | 45–60 / 70–90 with FG | FSR + frame gen, low settings; low GPU usage at 1080p — settings changes don't help (_titotito, 08/06/2026) [confirmed: @_nk10, 15/12/2025] |
@@ -582,15 +581,14 @@ nexgen3d runs liquid cooling (MSI AIO), CachyOS, SMU governor. 24 CU community t
 | Rank | User | Score | GPU Clock | CPU Clock | mV | Notes | Date |
 |------|------|-------|-----------|-----------|-----|-------|------|
 | 1 | nhoj0176 | **5865** | 2350 MHz | 2500 MHz | 1000 (GPU) | 40 CU, Linux/CachyOS; confirmed as the record in-thread by big_trov: "I think Nonu has the record, and it was still on the Linux version… 5865… He says 2350" (07/10/2026) [confirmed: @big_trov, 07/10/2026] | Oct 2026 |
-| 2 | gennro | ~5900 | — | — | — | — | May 2026. ⚠️ Disputed: big_trov's in-thread record checks (Aug 12 + Oct 07) both put the record at "5800 something", not ~5900 — treat this row as unverified (need confirmation) | May 2026 |
-| 3 | big_trov | 5759 | 2300 MHz | 3500 MHz UV | — | — | May 2026 |
-| 4 | codyrainy | ~5400 | 2100 MHz | 4000 MHz | 1020 | 40 CU | May 2026 |
-| 5 | cralant | ~5400 | 2150 MHz | 3800 MHz -15 | 1035 | 40 CU | May 2026 |
-| 6 | pm_me_kitsunemimi | 5320 | 2250 MHz | 4000 MHz | — | 36 CU, 8 cores, Bazzite, OpenGL; "76 max iirc" | Aug 2026 |
-| 7 | dznuts | 5300 | 2270 MHz | 4000 MHz | — | 38 CU | May 2026 |
-| 8 | dznuts | 5300 | 2200 MHz | — | 1060 | 38 CU, CachyOS | May 2026 |
-| 9 | mitchthepreacher | 5150 | — | — | — | Redux case; "Temps are 75 but its a jet engine" | Aug 2026 |
-| 10 | land_and_air | — | 2000 MHz | stock | — | — | May 2026 |
+| 2 | big_trov | 5759 | 2300 MHz | 3500 MHz UV | — | — | May 2026 |
+| 3 | codyrainy | ~5400 | 2100 MHz | 4000 MHz | 1020 | 40 CU | May 2026 |
+| 4 | cralant | ~5400 | 2150 MHz | 3800 MHz -15 | 1035 | 40 CU | May 2026 |
+| 5 | pm_me_kitsunemimi | 5320 | 2250 MHz | 4000 MHz | — | 36 CU, 8 cores, Bazzite, OpenGL; "76 max iirc" | Aug 2026 |
+| 6 | dznuts | 5300 | 2270 MHz | 4000 MHz | — | 38 CU | May 2026 |
+| 7 | dznuts | 5300 | 2200 MHz | — | 1060 | 38 CU, CachyOS | May 2026 |
+| 8 | mitchthepreacher | 5150 | — | — | — | Redux case; "Temps are 75 but its a jet engine" | Aug 2026 |
+| 9 | land_and_air | — | 2000 MHz | stock | — | — | May 2026 |
 
 40 CU Extreme already surpasses the 24 CU record (4713) by 22%+ at lower clocks (2300 vs 2530 MHz). Theoretically should reach ~6500+ at equivalent clocks. More scores expected as community adopts the unlock. Post your results in the Discord `#benchmarks` channel.
 
@@ -693,17 +691,49 @@ Oct–Nov 2026 brought a new compatibility class: **native-PC decompilation/reco
 
 ## Games Mentioned in Community (Limited Data)
 
-Games with verified community mentions but limited sample size — use with caution. Sources cross-checked against export scans (2025-11 to 2026-08). Games with fuller data live in the sections above; each game appears exactly once in this file.
+Games with verified community mentions but limited sample size — use with caution. Sources cross-checked against export scans (2025-11 to 2026-12). Games with fuller data live in the sections above; each game appears exactly once in this file.
 
 | Game | Report | Notes |
 |------|--------|-------|
-| Lies of P | 90 FPS @ 1440p on high | |
-| RoboCop: Rogue City | Picked up FPS after tweaks | |
-| Overwatch | Drops to ~30 FPS on low with heavy effects | |
+| Alice: Madness Returns | 30 FPS locked | (@gadgetgeek., 19/12/2025) |
+| Assetto Corsa Rally | 50–60 FPS, mostly 60 | (@chiribayashepherd, 15/05/2026) |
+| BallisticNG | ~600 FPS | (@nexgen3d, 26/11/2025) |
+| Call of Duty: Advanced Warfare | 200 FPS @ 1200p, MSAA off, textures medium | (@nexgen3d, 27/11/2025) |
+| Call of Duty: Ghosts | 250+ FPS @ 1200p after light texture tweaks | (@nexgen3d, 27/11/2025) |
+| Call of Duty: WWII | 90+ FPS @ 1200p normal-high; 140 FPS but ~10 GB VRAM | (@nexgen3d; @sniff66, 26/11/2025) |
+| Deus Ex: Mankind Divided | Runs well; disable MSAA | (@nexgen3d, 10/12/2025) |
+| Dying Light 2 | 45–80 FPS without upscaler @1080p High; DX12+RT Medium 1200p avg ~85 | (@whomstdv; @nexgen3d, 26/11/2025) |
+| Ender Magnolia: Bloom in the Mist | 300+ FPS; capping at 180 dropped temps into the 50s °C | (@zerosumpr, 25/12/2025) |
+| Football Life 2026 | 1440p High locked 60; ~150 uncapped | (@steffman_, 07/01/2026) |
 | Forza Horizon 4 | Suspected memory leak; VRAM never frees | |
-| Resident Evil series incl. Requiem | 60 FPS no problems | "Every Resi game inc Requiem is 60fps no probs" [confirmed: @dbkretro, 18/08/2026] |
-| Resident Evil 7 | Runs very well, everything high, ~64C | |
-| Stardew Valley | Runs fine at 4K 60 FPS | |
+| Gothic 1 Remake | 26 sessions / 15.7 h: 45–60 FPS 62% of the time, 30–45 FPS 31%; ~45–50 FPS at 1440p Medium upscaled; CPU-bound, stays cool | (@mechmen., 24/11/2026) |
+| Halo Infinite | 80+ FPS @ 1200p Medium; high textures can stutter from RAM use | (@nexgen3d, 27/11/2025) |
 | Hollow Knight | 4K playable (lighter game) | |
+| Kingdom Hearts 1.5 + 2.5 | Cutscene skipping/pausing + audio desync that only happens on BC-250 | (@nataliezaki, 20/09/2026) |
+| Lies of P | 90 FPS @ 1440p on high | |
+| Limbus Company | Capped at 60 FPS, runs extremely well at high textures/render | (@chris0chris0chris, 08/02/2026) |
+| Mafia: Definitive Edition | 55–70 FPS @1500 MHz, 65–80 @2000 MHz; 70–100 Medium; locked 60 @1080p High, 57–58 @1440p High | (@sho.ta, 11/12/2025; @nexgen3d, 14/12/2025; @steffman_, 06–07/01/2026) |
+| Mass Effect: Andromeda | Average 60–70 FPS | (@nydendard, 13/12/2025) |
+| Marvel's Guardians of the Galaxy (EGS) | High FSR Quality ~70 FPS then RAM maxed and froze; Medium FSR Balanced avg 77 with drops to 2 FPS | (@fbi_has_joined_the_chat, 15–16/12/2025) |
+| Metro Exodus | 60+ FPS with occasional dips | (@msknife, 12/12/2025) |
+| Minecraft Bedrock | 50–55 FPS at minimum settings | (@1molusco, 08/01/2026) |
+| Minecraft 1.21.10 (MultiMC) | 500+ FPS on Vulkan Optimized, 12 chunks | (@stevounit, 31/12/2025) |
+| No Man's Sky | Solid 80 FPS @ 1200p max settings | (@nexgen3d, 27/11/2025) |
+| Overwatch | Drops to ~30 FPS on low with heavy effects | |
+| REANIMAL (1440p) | FSR Quality +10 FPS, Balanced +20 FPS | (@ossini, 20/03/2026) |
+| Resident Evil 7 | Runs very well, everything high, ~64C | |
+| Resident Evil series incl. Requiem | 60 FPS no problems | "Every Resi game inc Requiem is 60fps no probs" [confirmed: @dbkretro, 18/08/2026] |
+| RoboCop: Rogue City | Picked up FPS after tweaks | |
+| RPCS3 – Ratchet & Clank: A Crack in Time | Avg 55 FPS, shader-compile stutter, playable | (@whomstdv, 26/11/2025) |
+| Shadows of Doubt | 30–50 FPS @1080p with all settings except motion blur | (@msknife, 11/12/2025) |
+| Silent Hill 2 | 54–65 FPS; another report barely 30 FPS | (@tomioka.en.tanguitas, 09/01/2026; @steinbeks, 18/01/2026) |
+| Skyrim: Special Edition | Launch option needed or it treats the board as a Steam Deck (low graphics preset) | (@nexgen3d, 10/12/2025) |
+| Stardew Valley | Runs fine at 4K 60 FPS | |
 | Star Wars Battlefront II | 80-85 → 120-130 FPS after SMU governor + kernel patch (juancarlos24691, Aug 2025) | |
-**Last verified: 2026-12-15**
+| Tales of Arise | Smooth 60 FPS @1080p max; ~45 at 4K | (@jpvgaster, 14/12/2025) |
+| The Division 2 | 1440p Medium: avg 88 FPS DX11 / 81 FPS DX12 | (@seb.gauge, 13/05/2026) |
+| The Legend of Zelda: Wind Waker HD | Perfect 30 FPS lock | (@gadgetgeek., 19/12/2025) |
+| Total War: Three Kingdoms | Fine at a solid 40 FPS | (@og_strategyking, 17/01/2026) |
+| War Thunder | Locked 20 FPS, same as before | (@pawel1068, 21/04/2026) |
+| World of Tanks | 80–100 FPS; 110–120 avg on medium-high | (@graytl, 13/05/2026) |
+**Last verified: 2026-12-21**
