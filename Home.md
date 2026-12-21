@@ -76,9 +76,9 @@ Cut-down PS5 "Oberon" APU · 6→8 Zen 2 cores · 24→40 RDNA 2 CUs · 16 GB GD
 ## Latest updates
 
 <!-- LATEST:START -->
+- **December 21, 2026** — 12: full step-by-step local AI server section (12)
 - **December 21, 2026** — Update cadence moves to monthly (operational costs)
 - **December 21, 2026** — Dec 15-21 export cycle: VCN fuse map, Nagi tester.39v7-v9, Moraine v0.9, llama.cpp-bc250 (01,02,03,04,05,06,07,10,11,12,14,README)
-- **December 21, 2026** — 11: link the Aurora PyroWave clients (Koloses)
 <!-- LATEST:END -->
 
 Full history: [Changelog](changelog.md).
