@@ -10,6 +10,8 @@ Cut-down PS5 "Oberon" APU · 6→8 Zen 2 cores · 24→40 RDNA 2 CUs · 16 GB GD
 
 [Discord](https://discord.gg/8eZfFWhczz) · [GitHub](https://github.com/katzzero/bc250-unofficial-community-guide) · [Changelog](changelog.md) · [Contribute](CONTRIBUTING.md)
 
+> **Update cadence:** monthly from December 2026 onward, due to operational costs. The export cursor is incremental, so no messages are lost between cycles.
+
 ---
 
 ## Start here
@@ -74,9 +76,9 @@ Cut-down PS5 "Oberon" APU · 6→8 Zen 2 cores · 24→40 RDNA 2 CUs · 16 GB GD
 ## Latest updates
 
 <!-- LATEST:START -->
+- **December 21, 2026** — Update cadence moves to monthly (operational costs)
 - **December 21, 2026** — Dec 15-21 export cycle: VCN fuse map, Nagi tester.39v7-v9, Moraine v0.9, llama.cpp-bc250 (01,02,03,04,05,06,07,10,11,12,14,README)
 - **December 21, 2026** — 11: link the Aurora PyroWave clients (Koloses)
-- **December 21, 2026** — Community game data merged from full-export coverage pass (07)
 <!-- LATEST:END -->
 
 Full history: [Changelog](changelog.md).
