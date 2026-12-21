@@ -1,29 +1,32 @@
-**BC-250 Unofficial Community Guide**
+**BC-250 Guide**
 
-**Start Here**
+**Start**
 - [[Home]]
-- [[00-from-zero-to-gaming|Getting Started]]
+- [[00-from-zero-to-gaming|00 · Getting Started]]
 
-**Hardware**
-- [[01-hardware-specs|Specifications]]
-- [[03-power-supply-guide|Power Supply]]
-- [[04-cooling-guide|Cooling]]
-- [[13-case-mods|Cases & Enclosures]]
-
-**Software**
-- [[02-bios-and-firmware|BIOS & Firmware]]
-- [[05-os-installation|OS Installation]]
-- [[06-gpu-governor|GPU Governor]]
-- [[08-display-and-audio|Display & Audio]]
-- [[09-wifi-and-peripherals|WiFi & Add-ons]]
+**Core**
+- [[01-hardware-specs|01 · Hardware]]
+- [[02-bios-and-firmware|02 · BIOS & Firmware]]
+- [[03-power-supply-guide|03 · Power Supply]]
+- [[04-cooling-guide|04 · Cooling]]
+- [[05-os-installation|05 · OS Install]]
+- [[06-gpu-governor|06 · GPU Governor]]
 
 **Performance**
-- [[07-game-benchmarks|Game Benchmarks]]
-- [[12-ai-inference|AI & LLMs]]
+- [[07-game-benchmarks|07 · Benchmarks]]
+- [[12-ai-inference|12 · AI & LLMs]]
+
+**Hardware & peripherals**
+- [[08-display-and-audio|08 · Display & Audio]]
+- [[09-wifi-and-peripherals|09 · WiFi & Peripherals]]
+- [[13-case-mods|13 · Cases]]
 
 **Help**
-- [[10-troubleshooting|Troubleshooting]]
-- [[11-community-and-resources|Community & Links]]
-- [[14-reddit|Reddit Community]]
+- [[10-troubleshooting|10 · Troubleshooting]]
+- [[11-community-and-resources|11 · Community & Links]]
+- [[14-reddit|14 · Reddit]]
+
+**Meta**
 - [[changelog|Changelog]]
-- [[CONTRIBUTING|Contribute]]
+- [[CONTRIBUTING|Contributing]]
+- [Discord](https://discord.gg/8eZfFWhczz)
